@@ -336,7 +336,7 @@ const facts = {};
     const items = ['W', 'F'].map(g => ({ label: GROUPS[g], g, value: round(mean(got.filter(p => p.g === g).map(p => p.firstVoteDay / (p.n >= 41 ? 26 : 39))), 4), n: got.filter(p => p.g === g).length }));
     out.push({
       id: 'firstVote', kicker: 'First vote against', verdict,
-      head: `${{ same: "Winners' first vote against came about as late as other finalists'", more: "Winners' first vote against came later than other finalists'", less: "Winners' first vote against came earlier than other finalists'" }[verdict]}: ${pc(t.meanA)} vs ${pc(t.meanB)} through the game.`,
+      head: `${{ same: "Winners' first vote against came about as late as other finalists'", more: "Winners' first vote against came later than other finalists'", less: "Winners' first vote against came earlier than other finalists'" }[verdict]}: ${pc(t.meanA)} vs ${pc(t.meanB)} in.`,
       chart: { type: 'bars', fmt: 'pct', items },
       list: [`Never got a vote: ${never('W')} of ${tot('W')} winners · ${never('F')} of ${tot('F')} other finalists`],
       counts: countsOf(items) + ' with a vote',
@@ -371,7 +371,7 @@ const facts = {};
       id: 'far-mbti', kicker: 'Personality type', verdict: hit.length ? 'differs' : 'same',
       head: hit.length
         ? `${hit.map(x => `${x.diff > 0 ? x.la : x.lb}s finished higher than ${x.diff > 0 ? x.lb : x.la}s`).join('; ')}; other letters about the same.`
-        : 'No Myers-Briggs letter goes with finishing higher: all about the same.',
+        : `All ${items.length} Myers-Briggs letters finish about the same: ${f(Math.min(...items.map(i => i.value)), 0)}–${f(Math.max(...items.map(i => i.value)), 0)}.`,
       chart: { type: 'dots', fmt: 'd0', min: 20, max: 80, ref: 50, axis: ['first out', 'winner'], items },
       counts: `n: ${rows.length} of ${PS.length} games have a type`,
       help: `Types are fan votes on personality-database.com, not tests. ${ps.map(x => `${x.pair} ${pTxt(x.p)}`).join(', ')}.`,
@@ -384,7 +384,7 @@ const facts = {};
     out.push(finishBy({
       id: 'far-firstimm', kicker: 'Lost first immunity', rows,
       levels: [{ label: 'Tribe lost it', test: p => p.lostFirstImm }, { label: 'Tribe won it', test: p => !p.lostFirstImm }],
-      headFor: (it, s) => (s ? `Players whose tribe lost the first immunity finished ${it[0].value < it[1].value ? 'lower' : 'higher'}: ${f(it[0].value, 0)} vs ${f(it[1].value, 0)}.` : `Players whose tribe lost the first immunity finished about the same as the rest: ${f(it[0].value, 0)} vs ${f(it[1].value, 0)}.`),
+      headFor: (it, s) => (s ? `Players whose tribe lost the first immunity finished ${it[0].value < it[1].value ? 'lower' : 'higher'}: ${f(it[0].value, 0)} vs ${f(it[1].value, 0)}.` : `Losing the first immunity challenge: finish about the same, ${f(it[0].value, 0)} vs ${f(it[1].value, 0)}.`),
       def: "Each season's first out is left out, since the losing tribe must lose someone.",
     }));
   }
@@ -392,9 +392,9 @@ const facts = {};
   {
     const rows = PS.filter(p => p.firstTcSurvived === true);
     out.push(finishBy({
-      id: 'far-firsttc', kicker: 'Vote at first tribal', rows,
+      id: 'far-firsttc', kicker: 'First-tribal vote', rows,
       levels: [{ label: 'Got a vote', test: p => p.firstTcVote }, { label: 'No votes', test: p => !p.firstTcVote }],
-      headFor: (it, s) => (s ? `Players who survived a vote at their first tribal finished ${it[0].value < it[1].value ? 'lower' : 'higher'}: ${f(it[0].value, 0)} vs ${f(it[1].value, 0)}.` : `Players with and without a vote at their first tribal finished about the same: ${f(it[0].value, 0)} vs ${f(it[1].value, 0)}.`),
+      headFor: (it, s) => (s ? `Players who survived a vote at their first tribal finished ${it[0].value < it[1].value ? 'lower' : 'higher'}: ${f(it[0].value, 0)} vs ${f(it[1].value, 0)}.` : `A vote against at your first tribal: finish about the same, ${f(it[0].value, 0)} vs ${f(it[1].value, 0)}.`),
       def: 'Only players who survived their first tribal council.',
     }));
   }
@@ -404,7 +404,7 @@ const facts = {};
     out.push(finishBy({
       id: 'far-idol', kicker: 'Idol before merge', rows,
       levels: [{ label: 'Found one', test: p => p.idolPreMerge > 0 }, { label: 'Found none', test: p => p.idolPreMerge === 0 }],
-      headFor: (it, s) => (s ? `Merge players who had found an idol finished ${it[0].value > it[1].value ? 'higher' : 'lower'}: ${f(it[0].value, 0)} vs ${f(it[1].value, 0)}.` : `Merge players with and without a pre-merge idol finished about the same: ${f(it[0].value, 0)} vs ${f(it[1].value, 0)}.`),
+      headFor: (it, s) => (s ? `Merge players who had found an idol finished ${it[0].value > it[1].value ? 'higher' : 'lower'}: ${f(it[0].value, 0)} vs ${f(it[1].value, 0)}.` : `An idol found before the merge: finish about the same, ${f(it[0].value, 0)} vs ${f(it[1].value, 0)}.`),
       def: `Only players who reached the merge, seasons ${IDOL_FROM}–50, so everyone had the same time to look.`,
     }));
   }
@@ -415,7 +415,7 @@ const facts = {};
     out.push(finishBy({
       id: 'far-ep1', kicker: 'Episode 1 confessionals', rows,
       levels: bands.map(([a, b, label]) => ({ label, test: p => p.ep1 >= a && p.ep1 <= b })),
-      headFor: (it, s) => (s ? `More premiere confessionals went with a ${it[it.length - 1].value > it[0].value ? 'higher' : 'lower'} finish: ${f(it[0].value, 0)} (0–1) to ${f(it[it.length - 1].value, 0)} (6+).` : `Premiere confessionals said little about finish (${f(Math.min(...it.map(i => i.value)), 0)}–${f(Math.max(...it.map(i => i.value)), 0)}).`),
+      headFor: (it, s) => (s ? `More premiere confessionals went with a ${it[it.length - 1].value > it[0].value ? 'higher' : 'lower'} finish: ${f(it[0].value, 0)} (0–1) to ${f(it[it.length - 1].value, 0)} (6+).` : `Few or many premiere confessionals: finish about the same, ${f(Math.min(...it.map(i => i.value)), 0)}–${f(Math.max(...it.map(i => i.value)), 0)}.`),
       def: 'Players out in episode 1 are left out: a boot episode always shows the boot.',
     }));
     // Winners' premiere screen time vs the rest of their cast.
@@ -424,7 +424,7 @@ const facts = {};
     const verdict = !sig(t.p) ? 'same' : t.diff > 0 ? 'more' : 'less';
     const items = Object.keys(GROUPS).map(g => { const v = rel.filter(x => x.p.g === g).map(x => x.r); return { label: GROUPS[g], g, value: round(mean(v), 3), n: v.length }; });
     out.push({
-      id: 'far-ep1-winner', kicker: 'Winners in episode 1', verdict,
+      id: 'far-ep1-winner', kicker: "Winner's premiere", verdict,
       head: `${{ more: 'Winners got more premiere confessionals than their castmates', less: 'Winners got fewer premiere confessionals than their castmates', same: 'Winners got about as many premiere confessionals as their castmates' }[verdict]}: ${f(t.meanA, 2)}× the cast average.`,
       chart: { type: 'bars', fmt: 'x2', items },
       counts: countsOf(items),
@@ -455,7 +455,7 @@ const facts = {};
     const b = binomTails(Math.round(finTop), winners.length, chance / winners.length);
     out.push({
       id: 'edit-rank', kicker: "Winner's confessional rank",
-      head: `The winner had the most confessionals in ${top1} of ${winners.length} seasons, and was top 3 in ${top3}.`,
+      head: `The winner had the most confessionals in ${top1} of ${winners.length} seasons; top 3 in ${top3}.`,
       chart: { type: 'cols', fmt: 'd0', cats, series: [{ name: 'Winners', g: 'W', values: counts, counts }] },
       list: [`Most among that season's finalists: ${f(finTop, 0)} of ${winners.length} (chance ${f(chance, 0)}): ${sig(b.two) ? (finTop > chance ? 'more than chance' : 'fewer than chance') : 'about chance'}`],
       counts: `n: ${winners.length} seasons`,
@@ -471,7 +471,7 @@ const facts = {};
     const t = permGroups('edit-idx-era', winners.filter(p => p.confIdx != null).map(p => ({ g: p.era, v: p.confIdx * 100 })));
     const above = pts.filter(q => q.y > 0).length;
     out.push({
-      id: 'edit-index', kicker: 'Winner edit over time', verdict: sig(t.p) ? 'differs' : 'same',
+      id: 'edit-index', kicker: "Winner's edit history", verdict: sig(t.p) ? 'differs' : 'same',
       head: `${above} of ${pts.length} winners were shown more than expected; ${sig(t.p) ? 'the size changed by era' : 'about the same in every era'}.`,
       chart: { type: 'line', yLabel: '% vs expected', xLabel: 'season', ref: 0, lines: false, series: [{ name: 'Winner', g: 'W', points: pts }] },
       list: [eraMeans.map(m => `${m.e.label}: ${mean(m.v) >= 0 ? '+' : ''}${f(mean(m.v), 0)}%`).join(' · ')],
@@ -487,14 +487,14 @@ const facts = {};
     const early = PS.filter(p => p.g === 'P' && !p.madeMerge && p.confIdx != null && p.confExp >= 4);
     const over = [...early].sort((a, b) => b.confIdx - a.confIdx).slice(0, 6).map(row);
     out.push({
-      id: 'edit-under', kicker: 'Most under-edited winners',
+      id: 'edit-under', kicker: 'Under-edited winners',
       head: `${P(under[0].id, under[0].name)} (${S(under[0].vs)}) won with ${Math.abs(under[0].idx)}% fewer confessionals than expected.`,
       chart: { type: 'table', kind: 'edit', rows: under },
       counts: `n: ${winners.length} winners`,
       help: 'Lowest confessionals seen ÷ expected among winners. Expected already allows for tribals attended, idols and rewards.',
     });
     out.push({
-      id: 'edit-over', kicker: 'Most over-edited early boots',
+      id: 'edit-over', kicker: 'Over-edited early boots',
       head: `${P(over[0].id, over[0].name)} (${S(over[0].vs)}) left pre-merge with ${over[0].idx}% more confessionals than expected.`,
       chart: { type: 'table', kind: 'edit', rows: over },
       counts: `n: ${early.length} pre-merge boots`,
@@ -565,7 +565,7 @@ const facts = {};
     const better = diffs.filter(d => d > 0).length;
     const verdict = !sig(t.p) ? 'same' : t.mean > 0 ? 'more' : 'less';
     out.push({
-      id: 'ret-second', kicker: 'Second try vs first', verdict,
+      id: 'ret-second', kicker: 'Second try', verdict,
       head: `${{ more: 'Players finished higher on their second try', less: 'Players finished lower on their second try', same: 'Players finished about the same on their second try' }[verdict]}: ${t.mean >= 0 ? '+' : '−'}${f(Math.abs(t.mean), 0)} points; ${better} of ${diffs.length} improved.`,
       chart: { type: 'line', lines: false, xLabel: 'first try', yLabel: 'second try', diag: true, yMin: 0, yMax: 100, xMin: 0, xMax: 100,
         series: [{ name: 'Player', g: 'F', points: multi.map(g => ({ x: round(g[0].pctl * 100, 0), y: round(g[1].pctl * 100, 0), label: `${g[0].name}: S${g[0].n} #${g[0].place} → S${g[1].n} #${g[1].place}` })) }] },
@@ -586,7 +586,7 @@ const facts = {};
     const people = new Set(rows.map(r => r.id)).size;
     facts.twoTimeWinners = [...new Set(again.map(r => r.id))];
     out.push({
-      id: 'ret-winners', kicker: 'Winners who came back',
+      id: 'ret-winners', kicker: 'Winners who returned',
       head: `${people} winners played again ${rows.length} times: ${again.length} more wins (${again.map(r => P(r.id, r.name)).join(', ')}), median place ${f(median(rows.map(r => r.place)), 0)}.`,
       chart: { type: 'table', kind: 'champs', rows },
       counts: `n: ${rows.length} return games by ${people} winners`,
@@ -710,7 +710,7 @@ const facts = {};
   ];
   out.push({
     id: 'pred-top3', kicker: 'Merge-day score', wide: true, verdict: solid ? 'more' : 'same',
-    head: `The merge-day score's top 3 held the winner in ${f(loso, 0)} of ${data.length} seasons: ${solid ? 'better than' : 'not clearly above'} chance (${f(chance, 0)}).`,
+    head: `The score's top 3 held the winner in ${f(loso, 0)} of ${data.length} seasons: ${solid ? 'better than' : 'not clearly above'} chance (${f(chance, 0)}).`,
     chart: { type: 'bars', fmt: 'd0', max: data.length, items },
     list: [
       `Score = ${wAll.map((w, k) => `${w >= 0 ? '+' : '−'}${f(Math.abs(w), 2)} × ${FEATS[k].label.toLowerCase()}`).join(' ')}`,
@@ -722,7 +722,7 @@ const facts = {};
   });
   out.push({
     id: 'pred-seasons', kicker: 'Season by season', wide: true,
-    head: `Where the eventual winner ranked on merge day, each season.`,
+    head: `Where each of the ${data.length} winners ranked on merge day.`,
     chart: { type: 'table', kind: 'pred', rows: perSeason },
     counts: `n: ${data.length} seasons`,
     help: 'Rank among merge players by the 3-stat score. A dash means the winner was out of the game on merge day.',
