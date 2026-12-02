@@ -69,7 +69,7 @@ export async function playerTraits(id) {
 
   const cell = (r, k) => {
     const v = r.s[k];
-    if (v == null) return h('td.tw-gap', { title: 'Not enough shown to rate' }, h('span.tw-bar.none'), many ? '–' : h('span.tw-rk', 'not enough shown'));
+    if (v == null) return h('td.tw-gap', { title: 'Not enough shown to rate' }, h('span.tw-bar.none'), many ? h('span.tw-dash', '–') : h('span.tw-rk', 'not enough shown'));
     const cast = bySeason[r.vs], i = cast.indexOf(r);
     const rk = castRank(cast.map(x => x.s[k]), i), p = percentile(cast.map(x => x.s[k]), i);
     const rankTxt = `${rk.tied > 1 ? 'T-' : ''}${ordinal(rk.rank)}${tight ? '/' : ' of '}${rk.n}`;
@@ -85,10 +85,11 @@ export async function playerTraits(id) {
     many ? h('thead', h('tr', h('th'), apps.map(r => h('th', seasonLink(r.vs, `S${nOf(r.vs)}`))))) : null,
     h('tbody', t.traits.map((tr, k) => h('tr', h('th', tr.label), apps.map(r => cell(r, k))))));
   const anyShift = apps.some(r => r.shift);
-  return h('section.tw.tw-player',
+  return h('section.tw.tw-player' + (tight ? '.tight' : ''),
     title(WHY + ' Ranks compare castmates.'),
     h('div.tw-scroll', tbl),
-    h('div.tw-key', h('span', h('span.tw-bar.none'), ' not enough shown'), h('span.tw-one', h('span.tw-bar', h('i', { style: 'width:60%' })), ' one incident'),
+    h('div.tw-key', h('span', h('span.tw-bar.none'), h('span.tw-dash', '–'), ' not enough shown'),
+      h('span.tw-one', h('span.tw-bar', h('i', { style: 'width:60%' })), h('b.tw-dash', '3.0'), ' one incident'),
       anyShift ? h('span', '▲▼ after the merge') : null));
 }
 
