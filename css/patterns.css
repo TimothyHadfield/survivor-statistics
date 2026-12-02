@@ -1,0 +1,64 @@
+/* Patterns page (#/patterns). Everything is prefixed pt-. */
+
+.pt .bar { gap: 6px 12px; }
+.pt-note { color: var(--muted); font-size: 12px; white-space: nowrap; }
+
+/* ---- one finding ---- */
+.pt-f { display: flex; flex-direction: column; gap: 6px; }
+.pt-k { display: flex; align-items: center; position: relative; }
+.pt-k h2 { margin: 0; }
+/* the "?" bubble opens under the title row and never leaves the panel */
+.pt-k .q { position: static; flex: none; }
+.pt-k .q .tip { top: 100%; left: 0; width: min(280px, 100%); margin-top: 4px; }
+.pt-head { margin: 0; font-size: 15px; font-weight: 600; line-height: 1.3; }
+.pt-list { margin: 0; padding: 0; list-style: none; font-size: 13px; line-height: 1.45; }
+.pt-n { margin-top: auto; padding-top: 2px; font-size: 11px; color: var(--muted); }
+
+/* ---- typical-winner tiles ---- */
+.pt-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 6px; }
+.pt-tile { background: var(--panel2); border-radius: 8px; padding: 6px 8px; display: grid; }
+.pt-tile b { font-size: 22px; line-height: 1.15; font-variant-numeric: tabular-nums; }
+.pt-tile span { font-size: 11px; color: var(--muted); line-height: 1.25; }
+
+/* ---- bar rows and dot rows (label | track | value | n) ---- */
+.pt-rows { display: grid; grid-template-columns: max-content minmax(60px, 1fr) max-content max-content; gap: 5px 8px; align-items: center; font-size: 12px; max-width: 520px; }
+.pt-row { display: contents; }
+.pt-lab { color: var(--muted); white-space: nowrap; }
+.pt-val { font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; }
+.pt-nn { color: var(--muted); font-size: 11px; font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+.pt-track { position: relative; height: 14px; }
+.pt-fill { position: absolute; top: 0; bottom: 0; border-radius: 4px; }
+.pt-zero { position: absolute; top: -2px; bottom: -2px; width: 1px; background: var(--muted); }
+.pt-line::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 1px; background: var(--line); }
+.pt-ref { position: absolute; top: -3px; bottom: -3px; width: 0; border-left: 1px dashed var(--muted); }
+.pt-ci { position: absolute; top: 50%; height: 3px; margin-top: -1.5px; border-radius: 2px; background: var(--accent2); opacity: .55; }
+.pt-dot { position: absolute; top: 50%; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; background: var(--accent2); box-shadow: 0 0 0 2px var(--panel); }
+.pt-gap > * { margin-bottom: 7px; }
+.pt-ends { position: relative; display: flex; justify-content: space-between; font-size: 10px; color: var(--muted); line-height: 1; }
+.pt-mid { position: absolute; transform: translateX(-50%); }
+
+/* ---- small SVG charts ---- */
+.pt-chart { max-width: 440px; }
+.pt-svg text { font-size: 10px; }
+.pt-svg text.pt-v { fill: var(--text); font-weight: 600; }
+.pt-refline { stroke: var(--muted); stroke-dasharray: 3 3; stroke-width: 1; }
+.pt-pt { stroke: var(--panel); stroke-width: 1; fill-opacity: .9; }
+.pt-ylab { font-size: 10px; color: var(--muted); }
+.pt-legend { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12px; color: var(--muted); }
+.pt-legend i { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 4px; }
+
+/* ---- tables ---- */
+.pt-table { max-height: 300px; }
+.pt-table.pt-all { max-height: none; }
+.pt-table table.t th .q .tip { left: auto; right: -6px; }
+
+.pt-table td:last-child { white-space: normal; }
+@media (min-width: 900px) { .pt-span2 { grid-column: span 2; } }
+
+@media (max-width: 760px) {
+  .pt-table table.t th, .pt-table table.t td { padding: 4px 5px; }
+  .pt .seg { display: flex; width: 100%; }
+  .pt .seg button { flex: auto; padding: 6px 4px; white-space: nowrap; }
+  .pt-tiles { grid-template-columns: repeat(4, 1fr); }
+  .pt-tile b { font-size: 19px; }
+}

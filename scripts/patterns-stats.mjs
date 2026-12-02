@@ -14,7 +14,7 @@ export const mean = a => (a.length ? sum(a) / a.length : null);
 export const quantile = (a, q) => { if (!a.length) return null; const s = [...a].sort((x, y) => x - y); const i = (s.length - 1) * q, lo = Math.floor(i), hi = Math.ceil(i); return s[lo] + (s[hi] - s[lo]) * (i - lo); };
 export const median = a => quantile(a, 0.5);
 export const ITERS = 10000;
-// About 30 comparisons share the page, so a difference is only called "more/less" below 1% (not the usual 5%).
+// 35 tests share the page, so a difference is only called "more/less" below 1% (not the usual 5%).
 export const ALPHA = 0.01;
 
 /** Two-group difference in means; labels shuffled inside each stratum (season). rows: [{a:bool, s, v}] */

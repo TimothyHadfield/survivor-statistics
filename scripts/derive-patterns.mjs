@@ -344,6 +344,12 @@ const facts = {};
       stat: { winners: round(t.meanA, 4), finalists: round(t.meanB, 4), p: round(t.p, 4), neverW: never('W'), neverF: never('F') },
     });
   }
+  // The short answer, on the first panel: how many winner-vs-finalist gaps held up.
+  {
+    const cmp = out.filter(x => x.stat && 'finalists' in x.stat), held = cmp.filter(x => x.verdict !== 'same');
+    out[0].list = [`Winners vs other finalists: ${held.length} of ${cmp.length} gaps held up${held.length ? ` (${held.map(x => x.kicker.toLowerCase()).join(', ')})` : ''}`];
+    facts.finalistGaps = { tested: cmp.length, held: held.map(x => x.id) };
+  }
   sections.push({ id: 'profile', label: 'Profile', findings: out });
 
   facts.winners = winners.map(p => ({ id: p.id, vs: p.vs, age: p.age, gender: p.gender, ii: p.ii, va: p.va, vaNull: p.vaNull, tc: p.tc, nth: p.nth }));
@@ -432,6 +438,7 @@ const facts = {};
       stat: { winners: round(t.meanA, 3), rest: round(t.meanB, 3), p: round(t.p, 4) },
     });
   }
+  out.push(out.shift()); // personality (fan-voted, the softest measure) goes last
   sections.push({ id: 'far', label: 'How far', findings: out });
 }
 
@@ -547,7 +554,7 @@ const facts = {};
     });
     const retWins = tab.filter(r => r.won).length;
     out.push({
-      id: 'ret-mixed', kicker: 'Returnees vs first-timers', verdict, wide: true,
+      id: 'ret-mixed', kicker: 'Returnees vs first-timers', verdict,
       head: `${{ more: 'In mixed seasons returnees finished higher than first-timers', less: 'In mixed seasons returnees finished lower than first-timers', same: 'In mixed seasons returnees and first-timers finished about the same' }[verdict]}: ${f(t.meanA, 0)} vs ${f(t.meanB, 0)}.`,
       chart: { type: 'table', kind: 'mixed', rows: tab },
       list: [`A returnee won ${retWins} of ${mixed.length} mixed seasons: ${tab.filter(r => r.won).map(r => `${P(r.won.id, r.won.name)} (${S(r.vs)})`).join(', ')}`],
@@ -634,7 +641,7 @@ const facts = {};
     const perSeason = seasonNums.map(n => ({ n, v: mean(perTribal.filter(t => t.n === n).map(t => t.share)) }));
     const fnd = eraFinding({ id: 'era-unanimity', kicker: 'Vote unanimity', noun: 'Share of votes on the person leaving', fmt: 'pct', values: perSeason,
       def: 'First-round votes at tribals with 4+ votes, averaged per season.' });
-    fnd.counts += ` · ${perTribal.length} tribals`;
+    fnd.counts = `n: ${perTribal.length} tribals in ${seasonNums.length} seasons`;
     out.push(fnd);
   }
   {
@@ -709,7 +716,7 @@ const facts = {};
     { label: '3-stat score', g: 'W', value: round(loso, 1), n: data.length },
   ];
   out.push({
-    id: 'pred-top3', kicker: 'Merge-day score', wide: true, verdict: solid ? 'more' : 'same',
+    id: 'pred-top3', kicker: 'Merge-day score', verdict: solid ? 'more' : 'same',
     head: `The score's top 3 held the winner in ${f(loso, 0)} of ${data.length} seasons: ${solid ? 'better than' : 'not clearly above'} chance (${f(chance, 0)}).`,
     chart: { type: 'bars', fmt: 'd0', max: data.length, items },
     list: [
@@ -721,13 +728,14 @@ const facts = {};
     stat: { loso: round(loso, 2), top1: losoTop1, chance: round(chance, 2), p: round(b.two, 4), weights: wAll.map(w => round(w, 3)), singles: [0, 1, 2].map(k => round(single(k), 2)) },
   });
   out.push({
-    id: 'pred-seasons', kicker: 'Season by season', wide: true,
+    id: 'pred-seasons', kicker: 'Season by season', span: 2,
     head: `Where each of the ${data.length} winners ranked on merge day.`,
     chart: { type: 'table', kind: 'pred', rows: perSeason },
     counts: `n: ${data.length} seasons`,
     help: 'Rank among merge players by the 3-stat score. A dash means the winner was out of the game on merge day.',
   });
-  sections.push({ id: 'predict', label: 'Predictor', findings: out });
+  // Not clearly better than chance, so it gets no section of its own: it closes "How far".
+  sections.find(s => s.id === 'far').findings.push(...out);
 }
 
 facts.uniquePlayers = new Set(PS.map(p => p.id)).size;

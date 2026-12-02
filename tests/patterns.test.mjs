@@ -151,8 +151,8 @@ test('honesty: every finding shows its counts, and no charted group has fewer th
 
 // ───────────────────────── shape rules
 
-test('shape: six sections, unique ids, text short enough to skim', () => {
-  assert.deepEqual(D.sections.map(s => s.id), ['profile', 'far', 'edit', 'returnees', 'eras', 'predict']);
+test('shape: five sections, unique ids, text short enough to skim', () => {
+  assert.deepEqual(D.sections.map(s => s.id), ['profile', 'far', 'edit', 'returnees', 'eras']);
   assert.equal(new Set(all.map(f => f.id)).size, all.length);
   assert.ok(all.length >= 30);
   for (const s of D.sections) assert.ok(s.label.split(' ').length <= 2, s.label);
