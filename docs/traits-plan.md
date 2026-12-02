@@ -6,6 +6,22 @@
 
 **Status:** NOTHING IS BUILT · rating packets being prepared 2026-12-01
 
+## Changed after review (2026-12-01, plan-reviewer; these overrule the text below where they differ)
+- **Pilot first:** three seasons (US03, US28, US45), both readers, measure nulls and agreement, fix the rubric, then freeze it and run the rest.
+- **Scale is 1–5** with a written anchor at 1, 3 and 5 for each trait (`scripts/traits/rubric.mjs`), and a per-trait **evidence flag** (one incident / repeated) instead of one confidence number. No evidence → no score. A trait counts only if both readers found evidence.
+- **Packet text only:** readers are told not to use what they remember, and to score behaviour, not results. Gossip = leaking or spreading beyond one's own alliance; strategy = planning activity whether or not it worked; likability = how others are described treating them, not jury votes.
+- **Cast order shuffled** per reader (id order is boot order in early seasons). **Long accounts keep head + tail** (7,000 + 5,000 characters) so the endgame isn't cut.
+- **Season 51 can't leak:** a returnee whose season section can't be isolated gets no text (not the whole page); hidden-season headers and sentences are dropped; the validator rejects notes that mention 51.
+- **Same six anchor accounts in every packet** (Hatch, Sonja, Rupert, Cirie, Ozzy, Russell Hantz), so each reader's lean can be measured and removed. This is what makes across-season charts meaningful.
+- **Hindsight is measured:** on five seasons a third reader scores only the first third of each account; the difference from the full-account scores, and how much less the early scores track the finish, is published.
+- **Write-up length is a confounder** (early boots have short accounts): length is stored per castaway-season and every survival finding is shown with it controlled for.
+- **Third read** (a 3-point gap, or three 2-point gaps): the whole castaway is re-read blind and the median used.
+- **Statistics:** within-season percentile (terciles for display only); the null comes from shuffling scores within a season; one pre-chosen outcome per trait (finish percentile) with 10% false-discovery control, everything else labelled exploratory; winners vs the finalists they beat by a within-final rank test. Agreement = within-season Spearman, split by long/short accounts.
+- **Proxies are a "sanity check"**, not a lie-detector (the write-ups mention challenge wins).
+- **Cut for now:** the all-traits logistic model, winner clusters, "most similar players".
+- **Within the game:** readers may flag traits that clearly changed after the merge (`shift`), kept only when both readers agree. No full early/late double rating.
+- **Readers' one-line notes are NOT published** (AI-written remarks about named real people); numbers only. Ratings are worded as behaviour on the show.
+
 ## Decided by Tim
 - 2026-12-01 · Subjective measurements come after the objective ones; examples "strength, cooperation, gossip".
 - 2026-12-01 · Season 51 hidden completely. Many agents. Model per task, Fable where better.

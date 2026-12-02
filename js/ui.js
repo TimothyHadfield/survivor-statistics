@@ -24,7 +24,7 @@ export function h(tag, attrs, ...kids) {
     else if (k === 'html') el.innerHTML = v;
     else if (v != null && v !== false) el.setAttribute(k, v === true ? '' : v);
   }
-  for (const k of kids.flat()) if (k != null && k !== false) el.append(k instanceof Node ? k : String(k));
+  for (const k of kids.flat(Infinity)) if (k != null && k !== false) el.append(k instanceof Node ? k : String(k));
   return el;
 }
 
@@ -129,7 +129,7 @@ export function lineChart(series, { width = 520, height = 220, xLabel = '', yLab
   s.append(svg('text', { x: L - 4, y: T + 8, 'text-anchor': 'end' }, fmt(y1, 1)), svg('text', { x: L - 4, y: height - B, 'text-anchor': 'end' }, fmt(y0, 1)));
   s.append(svg('text', { x: L, y: height - 8 }, fmt(x0)), svg('text', { x: width - R, y: height - 8, 'text-anchor': 'end' }, fmt(x1)));
   if (xLabel) s.append(svg('text', { x: (L + width) / 2, y: height - 8, 'text-anchor': 'middle' }, xLabel));
-  if (yLabel) s.append(svg('text', { x: 4, y: T + 8 }, yLabel));
+  if (yLabel) s.append(svg('text', { x: L + 6, y: T + 8 }, yLabel)); // right of the axis, clear of the top tick
   for (const se of series) {
     const p = [...se.points].sort((a, b) => a.x - b.x);
     if (lines && p.length > 1) s.append(svg('polyline', { points: p.map(q => `${X(q.x)},${Y(q.y)}`).join(' '), fill: 'none', stroke: se.color || 'var(--accent)', 'stroke-width': 2 }));

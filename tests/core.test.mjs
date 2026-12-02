@@ -17,6 +17,11 @@ test('core: Aubry Bracco won season 50 (news, May 2026)', () => {
   assert.match(core.players[s50.winnerId].full, /Aubry Bracco/);
 });
 
+test('core: Borneo aired 2000-05-31 to 2000-08-23 (the dataset\'s own "ended" column is a season off)', () => {
+  assert.equal(core.seasons[0].premiered, '2000-05-31');
+  assert.equal(core.seasons[0].ended, '2000-08-23');
+});
+
 // NO SPOILERS: Tim, 2026-12-01: "don't include any data on season 51, because it's currently going".
 // Scans every JSON file under data/ (raw included) for anything from the airing season.
 test('no spoilers: nothing from season 51 anywhere under data/', () => {
