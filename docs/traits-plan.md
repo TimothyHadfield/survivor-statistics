@@ -4,9 +4,10 @@
 > Also: "don't include any data on season 51", "Adjust the model depending on the task, but feel generally free to use fabel 5.2", "go ahead and deploy a lot more agents, I think we can handel a lot more."
 > **Instruction:** build (first message: "Just do whatever you recommend now on the first pass and then let me know when you're done").
 
-**Status:** pilot done and rubric frozen at version 1 · full rating run under way (2026-12-01 evening) · analysis and page not built yet
+**Status:** BUILT and live 2026-12-01 (ratings ffbcfc5, Traits page 8bbf0b5, panels 4e2c2bf) · rubric frozen at version 1 · the text below "BUILT" is the plan as written; where it says 1–10 or "confidence", the "Changed after review" list is what was built
 
-## BUILT 2026-12-01 (so far)
+## BUILT 2026-12-01
+- Shipped: `data/traits*.json`, `scripts/derive-traits.mjs` → `data/traits-analysis.json`, `#/traits` (Survival, Winners, Over time, How it was rated), rated panels on player and season pages (`js/traits-widget.js`). Findings and choices: `docs/traits-notes.md`, `docs/traits-widget-notes.md`.
 - **Packets have three text sources**, not one: each castaway's own wiki account (with `{{Main|Name/Season}}` sub-pages for famous players), Wikipedia's short summary of every episode, and the Survivor Wiki episode "Story" (confessional quotes kept as quotes). Recent seasons (43–50) have almost no castaway accounts, so they lean on episode text. Six seasons have no Wikipedia summaries (US03, US04, US14, US25, US36, US47). 917 castaway-seasons; 3 "thin"; Penny Ramsey (US0074) has no wiki page.
 - **Pilot (US03, US28, US45; 52 castaway-seasons; reader A = Fable, reader B = Opus):** within-season agreement (Spearman) strategy 0.88, strength 0.87, likability 0.85, work ethic 0.84, deception 0.83, leadership 0.83, composure 0.83, conflict 0.76, cooperation 0.74, gossip 0.70, loyalty 0.69, boldness 0.59. Average gap 0.2–0.55 points. No castaway needed a third read. Largest reader offset on the anchors 0.2 points. Strongest trait overlap: cooperation~likability 0.63 (below the 0.8 merge line), so all twelve traits stay.
 - **Both readers silent** (trait dropped for that castaway): work ethic 58%, gossip 46%, leadership 38%, boldness 29%; strategy 2%. Expected: the texts rarely describe camp work or gossip. The page must show how many castaways each trait covers.

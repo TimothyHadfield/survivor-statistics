@@ -1,5 +1,8 @@
 # Survivor Statistics — chat log (one entry per session, newest last)
 
-## 2026-12-01 · kickoff + first pass
-- **Asked:** Tim's words in direction.md. No interview ("just do whatever you recommend").
-- **Done so far:** folder, repo, survivoR data, shell, core.json; five page builders launched.
+## 2026-12-01 · kickoff, measured wave, rated-traits wave (one long chat from the Code Projects root)
+- **Asked:** "I want to make a new project called survivor statistics and have it explore each characters and specific patterns in the show. First do imperical evidence like number of challenges won, trials passed, etc. and then move to other patterns… Do it pretty extensively on the first pass. Feel free to deploy many agents." Then: "start going for subjective measurements, like strength, cooperation, gossip, etc. Also track things like these measurements over time, chance of survival based on each of these things, track data on the winners… don't include any data on season 51". No interview ("just do whatever you recommend").
+- **Decided:** survivoR dataset, static site on Pages, US 1–50; season 51 stripped everywhere; Traits/Tribes/Cast under the Patterns tab; traits = two independent AI readers per season on a 12-trait 1–5 rubric, shown as "rated", pilot first, then all 50 (plan reviewed by plan-reviewer, `docs/traits-plan.md`).
+- **Built:** shell + core data (manager); seven page builders (players, challenges, votes, seasons, patterns, tribes, cast); reading packets from wiki accounts + episode summaries; 105 reader agents via Workflow (restarted once after a network drop); merge + reliability; Traits page builder and trait-panels builder. Final commit c531390, version 2026-12-01.3.
+- **Verified how:** `node tests/run-all.mjs` 155 pass; every builder's ground-truth tests against Wikipedia / True Dork Times / Survivor Wiki (each seen failing once); manager looked at 393 px and 1440 px screenshots of every tab and the four Traits sections on the live site (no overflow, no console errors); reader agreement 0.68–0.93 per trait; hand check of 15 castaways (174 of 180 supported); `live-check.py` confirmed c531390 live.
+- **Open:** Tim's answers on trait names, the p<0.01 line, the race/LGBT groupings, wording. Season 48 merge size differs between two pages (11 vs 12). Real iPhone not checked.
