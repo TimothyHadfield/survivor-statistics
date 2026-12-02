@@ -172,7 +172,8 @@ All of it is about RATED scores: two AI readers' opinion of written accounts, no
   (a 0.1 gap), not a significance test.
 - Whether the text-volume control is too strict. Lasting longer itself produces more text, so "Shrinks" and "Fades"
   may be hiding real links; there is no way to separate the two with this data.
-- The ratings themselves against any human judgement: no person has scored a sample.
+- The ratings themselves against a person's judgement. An AI checker went through 15 castaway-seasons
+  (180 judgements: 174 supported, 5 off by one, 1 invented; see `docs/traits-plan.md`), but no person has scored a sample.
 
 ## Choices Tim did not specify (each one line; all easy to change)
 - Four sections; the full table of every rating sits inside "How it was rated".
