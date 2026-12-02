@@ -85,7 +85,7 @@ export async function playerTraits(id) {
     many ? h('thead', h('tr', h('th'), apps.map(r => h('th', seasonLink(r.vs, `S${nOf(r.vs)}`))))) : null,
     h('tbody', t.traits.map((tr, k) => h('tr', h('th', tr.label), apps.map(r => cell(r, k))))));
   const anyShift = apps.some(r => r.shift);
-  return h('section.tw.tw-player' + (tight ? '.tight' : ''),
+  return h('section.tw.tw-player' + (tight ? '.tight' : '') + (apps.length > 3 ? '.many' : ''),
     title(WHY + ' Ranks compare castmates.'),
     h('div.tw-scroll', tbl),
     h('div.tw-key', h('span', h('span.tw-bar.none'), h('span.tw-dash', '–'), ' not enough shown'),

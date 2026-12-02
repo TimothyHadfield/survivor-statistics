@@ -28,6 +28,10 @@ table.tw-p.tight .tw-bar { width: 28px; }
 table.tw-p.tight td { padding-right: 8px; }
 table.tw-p.tight .tw-rk { margin-left: 3px; font-size: 10.5px; }
 .tw-dash { display: none; }
+/* 4+ appearances (Ozzy, Cirie...): numbers only at every width so the seasons fit side by side */
+.tw-player.many .tw-bar { display: none; }
+.tw-player.many .tw-dash { display: inline; }
+.tw-player.many table.tw-p td b { width: auto; margin-left: 0; }
 /* phone, 3+ appearances: numbers only so the seasons fit side by side */
 @media (max-width: 760px) {
   .tw-player.tight .tw-bar { display: none; }
