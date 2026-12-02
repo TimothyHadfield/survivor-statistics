@@ -159,7 +159,7 @@ function survival(ctx) {
       const l = SV[i];
       return [track(max, { v: l.plain.r, v2: l.ctl.r, lo: l.plain.lo, hi: l.plain.hi }),
         h('span.rt-val', signed(l.plain.r)), h('span.rt-nn', 'n ' + l.n), cell(chip(l.verdict, l.plain.r))];
-    }, '.c5', { foot: h('div.rt-row.rt-axis', h('span.rt-lab'), axisEnds('← out sooner', 'lasts longer →'), h('span.rt-val', 'r', help('Correlation inside casts between rated percentile and finish. 0 = none, 1 = perfect.')), h('span.rt-nn'), h('span')) }));
+    }, '.c5', { foot: h('div.rt-row.rt-axis', h('span.rt-lab'), axisEnds('← out sooner', 'longer →'), h('span.rt-val', 'r', help('Correlation inside casts between rated percentile and finish. 0 = none, 1 = perfect.')), h('span.rt-nn'), h('span')) }));
 
   const detailEl = h('section.panel.rt-detail');
   function detail() {
@@ -244,7 +244,7 @@ function winners(ctx) {
     traitRows(ctx, orderF, i => {
       const f = W.vsFinal[i], n = f.pairs || 1;
       return [h('span.rt-stack', h('i.hi', { style: `width:${f.higher / n * 100}%` }), h('i.eq', { style: `width:${f.tied / n * 100}%` }), h('i.lo2', { style: `width:${f.lower / n * 100}%` })),
-        h('span.rt-val', `${f.higher}–${f.tied}–${f.lower}`), h('span.rt-nn', `${f.finals} finals`),
+        h('span.rt-val', `${f.higher}–${f.tied}–${f.lower}`), h('span.rt-nn', `${f.finals} final${f.finals === 1 ? '' : 's'}`),
         f.finals < D.minCount ? tag('Too few') : D.traits[i].grey ? tag('Disagree') : f.sig ? tag('Beyond chance', '.mid') : tag('Chance')];
     }, '.c5'),
     h('div.rt-n', 'Counts are winner-vs-finalist pairs: higher – level – lower.'));
