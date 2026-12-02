@@ -8,7 +8,7 @@ export function loadJSON(path) {
   }));
   return jsonCache.get(path);
 }
-const DATA_V = '2026-12-01.2';
+const DATA_V = '2026-12-01.3';
 
 /** The season list + player index (see scripts/derive-core.mjs). */
 export const core = () => loadJSON('data/core.json');

@@ -3,7 +3,7 @@
 //         #/patterns  #/traits  #/tribes  #/cast   (the last four share the Patterns tab and its sub-nav)
 import { loadJSON } from './ui.js';
 
-export const VERSION = '2026-12-01.2';
+export const VERSION = '2026-12-01.3';
 
 // route key -> [page module, highlighted tab]
 const ROUTES = {

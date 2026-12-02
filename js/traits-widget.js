@@ -57,7 +57,7 @@ function index() {
 }
 
 const WHY = 'Two independent AI readers scored behaviour on the show, 1–5, from written accounts of the season. Opinion, not measurement.';
-const title = (why) => h('h2.tw-h', 'Rated traits', help(why), h('a.tw-how', { href: '#/traits' }, 'How it was rated'));
+const title = (why) => h('h2.tw-h', 'Rated traits', help(why), h('a.tw-how', { href: '#/traits/method' }, 'How it was rated'));
 
 // ---------- player page ----------
 export async function playerTraits(id) {
