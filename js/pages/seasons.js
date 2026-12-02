@@ -110,8 +110,8 @@ function overTime(rows, names) {
         { name: 'Premiere', color: COLOR.c, points: pts('vPrem', v => fmt(v, 1) + 'M premiere') },
         { name: 'Finale', color: COLOR.b, points: pts('vFin', v => fmt(v, 1) + 'M finale') },
         { name: 'Average', color: COLOR.a, points: pts('vAvg', v => fmt(v, 1) + 'M average') },
-      ], { yMin: 0, yLabel: 'millions' }),
-      h('div.sz-small', `Lowest average: ${fmt(low.vAvg, 1)}M, S${low.n}.`),
+      ], { yMin: 0 }),
+      h('div.sz-small', `Millions of live US viewers. Lowest average: ${fmt(low.vAvg, 1)}M, S${low.n}.`),
     ], { help: 'Live US viewers in millions. The average leaves out reunions and recap episodes.' }),
 
     panel('IMDb rating', [
@@ -142,8 +142,9 @@ function overTime(rows, names) {
 
     panel('Returning players', [
       big(String(allBack.length), 'all-returnee seasons'),
-      chart([{ name: 'Returning', color: COLOR.a, points: share }], { yMin: 0, yMax: 100, yLabel: '% of cast' }),
-      h('div.sz-small', allBack.map((r, i) => [i ? ', ' : '', seasonLink(r.vs, 'S' + r.n)])),
+      legend([[COLOR.a, '% of the cast who had played before']]),
+      chart([{ name: 'Returning', color: COLOR.a, points: share }], { yMin: 0, yMax: 100 }),
+      h('div.sz-small', allBack.flatMap((r, i) => [i ? ', ' : '', seasonLink(r.vs, `S${r.n} ${r.name}`)])),
     ], { help: 'Share of the cast who had already played a US season. Returnees change how a season plays.' }),
 
     panel('Average age', [

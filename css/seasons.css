@@ -6,7 +6,7 @@
 .sz-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 4px; vertical-align: baseline; }
 .sz-legend { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12px; color: var(--muted); margin: 2px 0 4px; }
 .sz-small { font-size: 12px; color: var(--muted); }
-.sz-ell { display: inline-block; max-width: 170px; overflow: hidden; text-overflow: ellipsis; vertical-align: bottom; }
+.sz-ell { display: inline-block; max-width: 170px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: bottom; }
 
 /* ---- seasons list ---- */
 .sz-big { font-size: 22px; font-weight: 700; line-height: 1.15; }
@@ -17,7 +17,7 @@
 table.sz-eras th, table.sz-eras td { white-space: normal; vertical-align: top; }
 table.sz-eras th { cursor: default; }
 table.sz-eras td:first-child { color: var(--muted); }
-table.sz-eras .sz-small { display: block; }
+table.sz-eras .sz-small { display: block; white-space: nowrap; font-size: 11px; }
 
 /* ---- season page ---- */
 .sz-hero { display: grid; gap: 2px; margin-bottom: 12px; }
@@ -29,10 +29,12 @@ table.sz-eras .sz-small { display: block; }
 .sz-cols { display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr); align-items: start; }
 .sz-col { display: grid; gap: 14px; min-width: 0; }
 @media (min-width: 1000px) {
-  .sz-cols { grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); }
+  .sz-cols { grid-template-columns: minmax(0, 1fr) minmax(320px, .52fr); }
 }
 .sz-ret { color: var(--muted); font-size: 11px; margin-left: 4px; }
-.sz-note { color: var(--muted); font-size: 11px; margin-left: 6px; }
+.sz-note { display: block; color: var(--muted); font-size: 11px; line-height: 1.2; }
+table.sz-boot th, table.sz-boot td, table.sz-eps th, table.sz-eps td { padding: 4px; }
+.sz-phone { display: none; }
 
 /* castaway x episode map */
 table.sz-map { width: 100%; border-collapse: separate; border-spacing: 1px; table-layout: fixed; font-size: 11px; }
@@ -43,7 +45,8 @@ table.sz-map td.sz-who { width: 78px; white-space: nowrap; overflow: hidden; tex
 table.sz-map col.sz-whoc { width: 78px; }
 table.sz-map td.c { height: 17px; border-radius: 3px; text-align: center; line-height: 17px; font-size: 11px; font-weight: 700; padding: 0; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .13); }
 table.sz-map td.limbo { background: repeating-linear-gradient(135deg, #5b5148 0 3px, #2f2822 3px 6px); color: var(--text); }
-table.sz-map td.gone { background: none; }
+table.sz-map td.gone { background: none; box-shadow: none; }
+table.sz-map td.dark { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .38); }
 .sz-hatch { display: inline-block; width: 14px; height: 10px; border-radius: 2px; margin-right: 4px; vertical-align: baseline; background: repeating-linear-gradient(135deg, #5b5148 0 3px, #2f2822 3px 6px); }
 
 /* final jury vote */
@@ -64,7 +67,12 @@ table.sz-map td.gone { background: none; }
   .sz-fill { max-height: calc(100dvh - 58px - 118px); }
   .sz-hero h1 { font-size: 22px; }
   .sz-won { font-size: 18px; }
-  .sz-ell { max-width: 128px; }
+  .sz-ell { max-width: 120px; }
+  .sz-navname { display: none; }
+  /* episodes: who left moves under the title so the table fits the screen */
+  .sz-note.sz-phone { display: block; white-space: normal; }
+  table.sz-eps th:nth-child(6), table.sz-eps td:nth-child(6) { display: none; }
+  table.sz-eps td:nth-child(2) { white-space: normal; }
   table.sz-map td.sz-who, table.sz-map col.sz-whoc { width: 70px; }
 }
 
