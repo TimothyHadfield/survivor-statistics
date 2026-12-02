@@ -8,6 +8,7 @@ import os from 'node:os';
 import { ROOT, round, write } from '../lib.mjs';
 import { TRAITS, TRAIT_KEYS, RUBRIC_VERSION } from './rubric.mjs';
 import { checkRating } from './check-rating.mjs';
+import { toMarkdown } from './packet-md.mjs';
 
 const CACHE = process.env.SURVIVOR_WIKI_CACHE || path.join(os.tmpdir(), 'claude', 'survivor-wiki');
 const RATINGS = path.join(CACHE, 'ratings'), PACKETS = path.join(CACHE, 'packets');
@@ -141,6 +142,8 @@ if (makeThird) for (const [vs, ids] of Object.entries(disputed)) {
   const p = JSON.parse(fs.readFileSync(path.join(PACKETS, vs + '-A.json'), 'utf8'));
   const sub = { ...p, reader: 'C', castaways: p.castaways.filter(c => ids.includes(c.id)).reverse() };
   fs.writeFileSync(path.join(PACKETS, vs + '-C.json'), JSON.stringify(sub, null, 1));
+  fs.writeFileSync(path.join(PACKETS, vs + '-C.md'), toMarkdown(sub));
+  console.log(`third-read packet ${vs}-C: ${sub.castaways.length} castaways, ${toMarkdown(sub).split('\n').length} lines`);
 }
 if (!dry) {
   out.sort((p, q) => p.vs.localeCompare(q.vs) || p.id.localeCompare(q.id));
