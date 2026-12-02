@@ -61,7 +61,7 @@ let perSeasonBytes = 0;
 for (const s of summary) {
   const vs = s.version_season, n = s.season;
   const cast = C[vs] || [];
-  const complete = cast.some(c => c.winner);
+  if (!cast.some(c => c.winner)) continue; // only finished seasons are published
   const tally = (rows, key, val = () => 1) => { const m = {}; for (const r of rows) { const k = key(r); if (k != null) m[k] = (m[k] || 0) + val(r); } return m; };
 
   // ---- per-castaway counts -------------------------------------------------
@@ -146,13 +146,20 @@ for (const s of summary) {
   }
 
   // ---- cast table ----------------------------------------------------------
+  // "Eliminated" alone says little: add how, when vote_history records it for that castaway.
+  const how = c => {
+    if (c.result !== 'Eliminated') return null;
+    const ev = (V[vs] || []).find(v => v.castaway_id === c.castaway_id && v.voted_out_id === c.castaway_id
+      && /^(Eliminated|Lost)$/.test(v.vote_event_outcome || ''))?.vote_event || '';
+    return /Rock draw/.test(ev) ? 'rock draw' : /Fire challenge/.test(ev) ? 'fire-making' : null;
+  };
   const castOut = cast.map(c => {
     const id = c.castaway_id;
     const earlier = (seasonsPlayed[id] || []).filter(x => x.season < n).length;
     const all = exits.filter(b => b.castaway_id === id);
     return {
       id, name: c.castaway, age: c.age ?? null, tribe: c.original_tribe ?? null,
-      place: c.place ?? null, order: c.order ?? null, day: c.day ?? null, ep: c.episode ?? null, result: c.result ?? null,
+      place: c.place ?? null, order: c.order ?? null, day: c.day ?? null, ep: c.episode ?? null, result: c.result ?? null, how: how(c),
       // earlier exits this season (they came back afterwards)
       before: all.slice(0, -1).filter(b => !FINALIST.test(b.result)).map(b => ({ ep: b.episode, day: b.day ?? null, result: b.result })),
       back: returns[id] || [],
@@ -164,11 +171,11 @@ for (const s of summary) {
 
   // ---- final jury vote -----------------------------------------------------
   const finalists = castOut.filter(c => c.finalist).sort((a, b) => b.jv - a.jv || a.place - b.place).map(c => c.id);
-  const jury = complete ? {
+  const jury = {
     finalists,
     votes: (J[vs] || []).filter(j => j.vote === 1).map(j => [j.castaway_id, j.finalist_id]),
-  } : null;
-  const voteStr = complete ? finalists.map(f => jv[f] || 0).join('-') : null;
+  };
+  const voteStr = finalists.map(f => jv[f] || 0).join('-');
 
   // ---- leaders (all tied names) --------------------------------------------
   const top = key => {
@@ -190,15 +197,14 @@ for (const s of summary) {
   const ages = cast.map(c => c.age).filter(a => a != null);
   list.push({
     vs, n, name: niceName(s.season_name, n), loc: shortLoc(s.location), location: s.location,
-    cast: cast.length, tribes: s.n_tribes, complete,
-    days: complete ? Math.max(...cast.map(c => c.day ?? 0)) : null,
-    left: complete ? null : cast.filter(c => c.result == null).length, // still in the game (airing season)
-    finalists: complete ? finalists.length : null, jury: complete ? cast.filter(c => c.jury).length : null,
+    cast: cast.length, tribes: s.n_tribes,
+    days: Math.max(...cast.map(c => c.day ?? 0)),
+    finalists: finalists.length, jury: cast.filter(c => c.jury).length,
     winnerId: winner?.castaway_id ?? null, winnerGender: winner ? details.get(winner.castaway_id)?.gender ?? null : null,
     vote: voteStr,
-    premiered: eps[0]?.episode_date ?? null, ended: complete ? finale?.episode_date ?? null : null,
+    premiered: eps[0]?.episode_date ?? null, ended: finale?.episode_date ?? null,
     eps: regular.length,
-    vPrem: M(eps[0]?.viewers), vFin: complete ? M(finale?.viewers) : null, vAvg: watched.length ? M(mean(watched.map(e => e.viewers))) : null,
+    vPrem: M(eps[0]?.viewers), vFin: M(finale?.viewers), vAvg: watched.length ? M(mean(watched.map(e => e.viewers))) : null,
     imdb: rated.length ? round(mean(rated.map(e => e.imdb_rating)), 2) : null,
     imdbLo: rated.length ? Math.min(...rated.map(e => e.imdb_rating)) : null,
     imdbHi: rated.length ? Math.max(...rated.map(e => e.imdb_rating)) : null,
@@ -210,9 +216,9 @@ for (const s of summary) {
   });
 }
 
-// ---- eras (finished seasons only) -------------------------------------------
+// ---- eras ------------------------------------------------------------------
 const eras = ERAS.map(e => {
-  const ss = list.filter(s => s.complete && s.n >= e.from && s.n <= e.to);
+  const ss = list.filter(s => s.n >= e.from && s.n <= e.to);
   const pool = castaways.filter(c => ss.some(s => s.vs === c.version_season));
   const avg = (key, d = 1) => round(mean(ss.map(s => s[key]).filter(v => v != null)), d);
   return {
@@ -228,4 +234,4 @@ const eras = ERAS.map(e => {
 });
 
 write('seasons.json', { updated: new Date().toISOString().slice(0, 10), seasons: list, eras });
-console.log(`seasons/*.json: ${summary.length} files, ${(perSeasonBytes / 1024).toFixed(0)} KB total`);
+console.log(`seasons/*.json: ${list.length} files, ${(perSeasonBytes / 1024).toFixed(0)} KB total`);

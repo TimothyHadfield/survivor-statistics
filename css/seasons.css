@@ -1,0 +1,78 @@
+/* Seasons list (#/seasons) and season page (#/season/<vs>). Everything is prefixed sz-. */
+
+/* ---- shared bits ---- */
+.sz-fill { max-height: calc(100dvh - 118px); }
+.sz-chip { display: inline-block; padding: 0 7px; border-radius: 99px; font-size: 12px; line-height: 18px; border: 1px solid var(--line); white-space: nowrap; }
+.sz-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 4px; vertical-align: baseline; }
+.sz-legend { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12px; color: var(--muted); margin: 2px 0 4px; }
+.sz-small { font-size: 12px; color: var(--muted); }
+.sz-ell { display: inline-block; max-width: 170px; overflow: hidden; text-overflow: ellipsis; vertical-align: bottom; }
+
+/* ---- seasons list ---- */
+.sz-big { font-size: 22px; font-weight: 700; line-height: 1.15; }
+.sz-big small { font-size: 12px; font-weight: 400; color: var(--muted); margin-left: 6px; }
+.sz-winners { display: grid; grid-template-columns: repeat(auto-fill, minmax(22px, 1fr)); gap: 3px; margin-top: 6px; }
+.sz-winners a { display: grid; place-items: center; height: 22px; border-radius: 4px; font-size: 10px; font-weight: 600; color: #14110e; }
+.sz-winners a:hover { text-decoration: none; filter: brightness(1.15); }
+table.sz-eras th, table.sz-eras td { white-space: normal; vertical-align: top; }
+table.sz-eras th { cursor: default; }
+table.sz-eras td:first-child { color: var(--muted); }
+table.sz-eras .sz-small { display: block; }
+
+/* ---- season page ---- */
+.sz-hero { display: grid; gap: 2px; margin-bottom: 12px; }
+.sz-nav { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; }
+.sz-nav span { color: var(--muted); }
+.sz-hero h1 { font-size: 26px; line-height: 1.15; margin: 2px 0 0; }
+.sz-won { font-size: 20px; font-weight: 700; line-height: 1.2; }
+.sz-won small { font-size: 14px; font-weight: 400; color: var(--muted); margin-left: 6px; }
+.sz-cols { display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr); align-items: start; }
+.sz-col { display: grid; gap: 14px; min-width: 0; }
+@media (min-width: 1000px) {
+  .sz-cols { grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); }
+}
+.sz-ret { color: var(--muted); font-size: 11px; margin-left: 4px; }
+.sz-note { color: var(--muted); font-size: 11px; margin-left: 6px; }
+
+/* castaway x episode map */
+table.sz-map { width: 100%; border-collapse: separate; border-spacing: 1px; table-layout: fixed; font-size: 11px; }
+table.sz-map th { font-weight: 400; color: var(--muted); padding: 0; text-align: center; }
+table.sz-map th.sz-phase { font-size: 10px; text-transform: uppercase; letter-spacing: .04em; border-bottom: 2px solid var(--line); }
+table.sz-map th.sz-phase.merged { border-bottom-color: var(--accent2); color: var(--text); }
+table.sz-map td.sz-who { width: 78px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-right: 4px; font-size: 12px; }
+table.sz-map col.sz-whoc { width: 78px; }
+table.sz-map td.c { height: 17px; border-radius: 3px; text-align: center; line-height: 17px; font-size: 11px; font-weight: 700; padding: 0; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .13); }
+table.sz-map td.limbo { background: repeating-linear-gradient(135deg, #5b5148 0 3px, #2f2822 3px 6px); color: var(--text); }
+table.sz-map td.gone { background: none; }
+.sz-hatch { display: inline-block; width: 14px; height: 10px; border-radius: 2px; margin-right: 4px; vertical-align: baseline; background: repeating-linear-gradient(135deg, #5b5148 0 3px, #2f2822 3px 6px); }
+
+/* final jury vote */
+.sz-final { display: grid; gap: 8px; }
+.sz-fin-top { display: flex; align-items: center; gap: 8px; }
+.sz-fin-top b { font-size: 15px; }
+.sz-fin-bar { flex: 1; height: 12px; border-radius: 6px; background: var(--panel2); overflow: hidden; }
+.sz-fin-bar i { display: block; height: 100%; background: var(--accent2); border-radius: 6px; }
+.sz-fin-n { font-variant-numeric: tabular-nums; font-weight: 700; min-width: 20px; text-align: right; }
+.sz-fin-who { font-size: 12px; color: var(--muted); line-height: 1.5; }
+
+/* leaders */
+.sz-leaders { display: grid; grid-template-columns: auto 1fr auto; gap: 4px 10px; align-items: baseline; }
+.sz-leaders .k { color: var(--muted); white-space: nowrap; }
+.sz-leaders .n { font-weight: 700; font-variant-numeric: tabular-nums; text-align: right; }
+
+@media (max-width: 760px) {
+  .sz-fill { max-height: calc(100dvh - 58px - 118px); }
+  .sz-hero h1 { font-size: 22px; }
+  .sz-won { font-size: 18px; }
+  .sz-ell { max-width: 128px; }
+  table.sz-map td.sz-who, table.sz-map col.sz-whoc { width: 70px; }
+}
+
+/* season page: phone order, and tables shown whole (the page scrolls, not the table) */
+.sz-tall { max-height: none; }
+@media (max-width: 999px) {
+  .sz-col { display: contents; }
+  .sz-o1 { order: 1; } .sz-o2 { order: 2; } .sz-o3 { order: 3; } .sz-o4 { order: 4; } .sz-o5 { order: 5; }
+}
+/* "?" bubbles on right-hand columns open leftwards so they stay on screen */
+.sz table.t th.num .q .tip { left: auto; right: -6px; }
