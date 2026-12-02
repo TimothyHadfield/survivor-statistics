@@ -36,7 +36,7 @@ export const DEFS = {
   ids: { label: 'Idol saves', why: 'Idol plays that changed who went home, as judged by the dataset.' },
   adv: { label: 'Other adv.', why: 'Non-idol advantages found: extra votes, steal-a-votes, amulets and the like.' },
   voi: { label: 'Out with idol', why: 'Times voted out while still holding an unplayed idol.' },
-  cf: { label: 'Confessionals', why: 'Times shown talking to camera alone. Counted by fans, so sources differ a little.' },
+  cf: { label: 'Confessionals', short: 'Confs', why: 'Times shown talking to camera alone. Counted by fans, so sources differ a little.' },
   cfe: { label: 'Per episode', why: 'Confessionals divided by the episodes they were in. Ranked only with 10 or more episodes.' },
   ctm: { label: 'Minutes', why: 'Total confessional screen time.' },
   idx: { label: 'Vs expected', why: 'Confessionals against the dataset’s estimate for someone in the same situations. +20% is a fifth more.' },
@@ -110,6 +110,7 @@ export function cellParts(r, key) {
   switch (key) {
     case 'place': return [ordinal(v)];
     case 'jv': return r.jn ? [fmt(r.jv), `/${r.jn}`] : ['–'];
+    case 'ts': return r.tc ? [fmt(v), `/${r.tc}`] : ['–'];
     case 'cwr': return v == null ? ['–'] : [pct(v), `${r.cw}/${r.cp}`];
     case 'cvr': return v == null ? ['–'] : [pct(v), `${r.cv}/${r.cvN}`];
     case 'cfe': return [fmt(v, 1)];
@@ -121,7 +122,7 @@ export function cellParts(r, key) {
 }
 export const cellColor = (r, key) => (RANGE[key] && r[key] != null && qualifies(r, key) ? scaleColor(r[key], ...RANGE[key]) : null);
 
-// Each .seg group keeps the phone table to five stat columns; WIDE ones only show on a laptop.
+// Each .seg group keeps the phone table to four or five stat columns; WIDE ones only show on a laptop.
 const GROUPS = [
   { id: 'overview', label: 'Overview', cols: ['n', 'day', 'place', 'win', 'fin', 'jv'], seasonCols: ['place', 'day', 'jv'], sort: 'day', leaders: ['day', 'win', 'jv'] },
   { id: 'challenges', label: 'Challenges', cols: ['ii', 'ir', 'ti', 'tr', 'tm', 'du', 'cwr'], sort: 'ii', leaders: ['ii', 'ir', 'ti'] },
@@ -129,7 +130,7 @@ const GROUPS = [
   { id: 'advantages', label: 'Advantages', cols: ['idf', 'idp', 'nul', 'ids', 'adv', 'voi'], sort: 'idf', leaders: ['idf', 'nul', 'adv'] },
   { id: 'screen', label: 'Screen', cols: ['cf', 'cfe', 'ctm', 'idx'], sort: 'cf', leaders: ['cf', 'cfe', 'idx'] },
 ];
-const WIDE = new Set(['fin', 'tm', 'du', 'tc', 'vc', 'adv']);
+const WIDE = new Set(['fin', 'tr', 'tm', 'du', 'tc', 'vc', 'vn', 'adv', 'voi']);
 
 // ---------- shared UI bits (also used by player.js) ----------
 export function ensureCss() {
@@ -143,8 +144,10 @@ export function tip(text) {
   q.classList.add('pl-tip');
   q.addEventListener('click', () => {
     const r = q.getBoundingClientRect(), b = q.querySelector('.tip');
-    b.style.left = Math.max(8, Math.min(r.left - 110, innerWidth - 248)) + 'px';
-    b.style.top = (r.bottom + 240 > innerHeight ? Math.max(8, r.top - 8 - 90) : r.bottom + 6) + 'px';
+    const below = r.bottom < innerHeight * 0.6; // open downward in the top of the screen, upward near the bottom
+    b.style.left = Math.max(8, Math.min(r.left - 110, innerWidth - 264)) + 'px';
+    b.style.top = below ? r.bottom + 6 + 'px' : 'auto';
+    b.style.bottom = below ? 'auto' : innerHeight - r.top + 6 + 'px';
   });
   return q;
 }
@@ -168,7 +171,7 @@ export async function render(el) {
     [...coreData.seasons].reverse().map(s => h('option', { value: s.n }, `S${s.n} ${s.name}`)));
   seasonSel.value = state.season;
   seasonSel.addEventListener('change', () => { state.season = +seasonSel.value; state.scroll = 0; draw(); });
-  const minSel = h('select', { 'aria-label': 'Seasons played' }, [1, 2, 3, 4].map(n => h('option', { value: n }, n === 1 ? 'Any times played' : `Played ${n}+ times`)));
+  const minSel = h('select', { 'aria-label': 'Seasons played' }, [1, 2, 3, 4].map(n => h('option', { value: n }, n === 1 ? 'All players' : n === 2 ? 'Returnees (2+)' : `${n}+ seasons`)));
   minSel.value = state.minSeasons;
   minSel.addEventListener('change', () => { state.minSeasons = +minSel.value; state.scroll = 0; draw(); });
   const winBox = h('input', { type: 'checkbox', checked: state.winners });
@@ -189,14 +192,17 @@ export async function render(el) {
     count.textContent = list.length === data.total && !seasonMode ? `${data.total} players` : `${list.length} of ${data.total}`;
 
     const label = k => (k === 'place' && seasonMode ? 'Place' : DEFS[k].label);
-    const head = h('tr', h('th.num.pl-rank', '#'), h('th.pl-name', 'Player'), cols.map(k => {
+    // Header text: one word per line on a phone (the <br>s only show there), and a shorter word if one is set.
+    const words = text => text.split(' ').flatMap((w, i) => (i ? [h('br.pl-br'), ' ', w] : [w]));
+    const headLabel = k => h('span.pl-h', DEFS[k].short ? [h('span.pl-long', label(k)), h('span.pl-short', DEFS[k].short)] : words(label(k)));
+    const head = h('tr', h('th.num.pl-rank', '#'), h('th.pl-name', 'Player', seasonMode ? null : tip('A gold star marks a winner.')), cols.map(k => {
       const th = h('th.num' + (WIDE.has(k) ? '.pl-wide' : ''), {
         onclick: e => {
           if (e.target.closest('.q')) return;
           state.sort[g.id + seasonMode] = { key: k, asc: sort.key === k ? !sort.asc : !!DEFS[k].lowGood };
           state.scroll = 0; draw();
         },
-      }, label(k), DEFS[k].why ? tip(DEFS[k].why) : null);
+      }, headLabel(k), DEFS[k].why ? tip(DEFS[k].why) : null);
       if (k === sort.key) th.classList.add('sorted', ...(sort.asc ? ['asc'] : []));
       return th;
     }));
@@ -208,7 +214,7 @@ export async function render(el) {
         const [main, small] = cellParts(r, k);
         const value = h('span', main), c = cellColor(r, k);
         if (c) value.style.color = c;
-        const td = h('td.num' + (WIDE.has(k) ? '.pl-wide' : ''), value, small ? h('small', small) : null);
+        const td = h('td.num' + (WIDE.has(k) ? '.pl-wide' : '') + (CASES[k] ? '.pl-rate' : ''), value, small ? h('small', small) : null);
         if (!qualifies(r, k)) td.classList.add('muted');
         tr.append(td);
       }
@@ -220,13 +226,20 @@ export async function render(el) {
 
     const leaders = h('aside.panel.pl-leaders', h('h2', seasonMode ? `Season ${state.season} leaders` : 'Leaders'), g.leaders.map(k => {
       const top = sortRows(filterRows(rows, state).filter(r => r[k] != null && qualifies(r, k) && (k === 'idx' || r[k] > 0)), k, false);
-      const shown = top.slice(0, 5), max = Math.max(...shown.map(r => Math.abs(r[k])), 0) || 1;
-      const tied = shown.length === 5 ? top.slice(5).filter(r => r[k] === shown[4][k]).length : 0;
+      // Top five, but never cut a tie in half: show the whole tied group if it is small, else just count it.
+      let shown = top.slice(0, 5), tied = null;
+      if (top.length > 5 && top[5][k] === top[4][k]) {
+        const first = top.findIndex(r => r[k] === top[4][k]), size = top.filter(r => r[k] === top[4][k]).length;
+        if (first + size <= 7) shown = top.slice(0, first + size);
+        else if (first > 0) { shown = top.slice(0, first); tied = `${size} tied on ${cellParts(top[4], k)[0]}`; }
+        else tied = `+${size - 5} more tied`;
+      }
+      const max = Math.max(...shown.map(r => Math.abs(r[k])), 0) || 1;
       return h('div.pl-lead', h('h3', label(k), DEFS[k].why ? tip(DEFS[k].why) : null),
         shown.length ? shown.map(r => h('a.pl-lead-row', { href: playerHref(r.id) },
           h('span.pl-lead-name', r.name), h('span.pl-lead-bar', h('i', { style: `width:${Math.max(2, Math.abs(r[k]) / max * 100)}%` })),
           h('span.num', cellParts(r, k)[0], cellParts(r, k)[1] ? h('small', ' ' + cellParts(r, k)[1].replace(/^\//, 'of ')) : null))) : h('p.muted', 'None.'),
-        tied ? h('p.muted.pl-tied', `+${tied} more tied`) : null);
+        tied ? h('p.muted.pl-tied', tied) : null);
     }));
 
     body.replaceChildren(h('section.panel.pl-main', scroller, empty), leaders);

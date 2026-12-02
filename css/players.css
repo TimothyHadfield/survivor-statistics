@@ -1,13 +1,14 @@
 /* Players list (#/players) and player page (#/player/<id>). Loaded by js/pages/players.js. */
 
 /* "?" bubbles placed by JS so they are never cut off by a scrolling panel or the screen edge. */
-.q.pl-tip .tip { position: fixed; z-index: 50; }
+.q.pl-tip .tip { position: fixed; z-index: 50; text-align: left; line-height: 1.35; cursor: default; }
 
 /* ---------- list ---------- */
 .pl-page { display: flex; flex-direction: column; height: 100%; min-height: 0; }
 .pl-bar { margin-bottom: 8px; flex-wrap: nowrap; }
 .pl-bar input[type=search] { flex: 1; min-width: 0; }
-.pl-bar select { flex: 0 1 auto; min-width: 0; max-width: 190px; text-overflow: ellipsis; }
+/* Safari draws its own white box unless the native look is switched off. */
+.pl-bar select { flex: 0 1 auto; min-width: 0; max-width: 190px; text-overflow: ellipsis; -webkit-appearance: none; appearance: none; background: var(--panel2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%23999'/%3E%3C/svg%3E") no-repeat right 9px center; padding-right: 26px; color: var(--text); }
 .pl-count { white-space: nowrap; font-size: 12px; }
 .pl-seg { align-self: flex-start; flex: none; max-width: 100%; overflow-x: auto; margin-bottom: 8px; }
 .pl-seg button { white-space: nowrap; }
@@ -26,15 +27,22 @@
 .pl-main .pl-scroll { flex: 1; min-height: 0; max-height: none; }
 .pl-empty { padding: 10px 6px; margin: 0; }
 
-.pl-table th { white-space: normal; line-height: 1.15; vertical-align: bottom; z-index: 2; }
+table.t.pl-table th { white-space: normal; line-height: 1.15; vertical-align: bottom; z-index: 2; }
 .pl-table th .q { margin-left: 3px; }
+/* The sort arrow sits on the label, so it stays put when the "?" drops below on a phone. */
+table.t.pl-table th.sorted::after { content: none; }
+table.t.pl-table th.sorted .pl-h { color: var(--text); }
+table.t.pl-table th.sorted .pl-h::after { content: " ▾"; }
+table.t.pl-table th.sorted.asc .pl-h::after { content: " ▴"; }
+.pl-br, .pl-short { display: none; }
 .pl-table tbody tr { cursor: pointer; }
 .pl-table td small { color: var(--muted); font-size: 11px; margin-left: 4px; }
 .pl-table .pl-rank { width: 1%; padding-right: 2px; font-size: 11px; cursor: default; }
-.pl-table .pl-name { position: sticky; left: 0; background: var(--panel); text-align: left; max-width: 190px; overflow: hidden; text-overflow: ellipsis; }
+.pl-table .pl-name { position: sticky; left: 0; background: var(--panel); text-align: left; white-space: nowrap; }
 .pl-table thead th.pl-name { z-index: 3; cursor: default; }
 .pl-table tr:hover td.pl-name { background: var(--panel2); }
-.pl-table .pl-name a { color: var(--text); }
+/* Long names are cut with "…" but the winner star after them always shows. */
+.pl-table .pl-name a { color: var(--text); display: inline-block; max-width: 200px; overflow: hidden; text-overflow: ellipsis; vertical-align: bottom; }
 .pl-crown { color: #c8962a; margin-left: 4px; font-size: 11px; }
 
 .pl-leaders { width: 300px; flex: none; overflow: auto; }
@@ -51,12 +59,19 @@
 @media (max-width: 1100px) { .pl-leaders { display: none; } }
 @media (max-width: 760px) {
   .pl-table .pl-wide { display: none; }
-  .pl-table { font-size: 12px; }
-  .pl-table th, .pl-table td { padding: 5px 4px; }
-  .pl-table .pl-name { max-width: 118px; }
+  table.t.pl-table { font-size: 12px; }
+  table.t.pl-table th, table.t.pl-table td { padding: 5px 4px; }
+  table.t.pl-table th { font-size: 11px; }
+  /* Narrow columns: one word per line and the "?" under the label. */
+  .pl-br, .pl-short { display: inline; }
+  .pl-long { display: none; }
+  .pl-table th.num .q { display: grid; margin: 3px 0 0 auto; }
+  .pl-table td small { font-size: 10px; margin-left: 2px; }
+  .pl-table .pl-name a { max-width: 104px; }
+  .pl-crown { margin-left: 2px; }
   .pl-main { padding: 4px; }
   .pl-seg button { padding: 5px 8px; }
-  .pl-bar select { max-width: 132px; padding: 7px 6px; }
+  .pl-bar select { max-width: 136px; padding: 7px 24px 7px 8px; }
 }
 
 /* ---------- player page ---------- */
@@ -72,10 +87,15 @@
 .pp-group h3 { font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); font-weight: 600; margin: 10px 0 4px; }
 .pp-group:first-of-type h3 { margin-top: 2px; }
 .pp-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 6px; }
-.pp-tile { background: var(--panel2); border-radius: 8px; padding: 5px 8px 6px; min-width: 0; }
-.pp-tile b { display: block; font-size: 19px; line-height: 1.2; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.pp-tile b small { font-size: 11px; font-weight: 400; color: var(--muted); margin-left: 4px; }
-.pp-tile .lab { font-size: 11px; color: var(--muted); white-space: nowrap; }
+.pp-tile { background: var(--panel2); border-radius: 8px; padding: 5px 6px 6px 8px; min-width: 0; display: flex; flex-direction: column; }
+.pp-tile .q { background: var(--panel); }
+.pp-tile .rk { margin-top: auto; }
+.pp-tile b { display: block; font-size: 19px; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.pp-tile b span { white-space: nowrap; }
+.pp-tile b small { display: inline-block; white-space: nowrap; font-size: 11px; font-weight: 400; color: var(--muted); margin-left: 4px; }
+/* Label on the left (wraps if it must), "?" always at the tile's right edge. */
+.pp-tile .lab { font-size: 11px; line-height: 1.25; color: var(--muted); display: flex; justify-content: space-between; align-items: flex-start; gap: 4px; }
+.pp-tile .lab .q { margin-left: 0; flex: none; }
 .pp-tile .rk { display: block; font-size: 10.5px; color: var(--accent); white-space: nowrap; }
 
 .pp-season { padding: 10px 0; border-top: 1px solid var(--line); }
@@ -83,7 +103,7 @@
 .pp-season header { display: flex; flex-wrap: wrap; gap: 8px; align-items: baseline; }
 .pp-season header a { font-size: 15px; font-weight: 600; }
 .pp-line { margin: 2px 0 6px; font-size: 12px; color: var(--muted); }
-.pp-mini { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 2px 12px; font-size: 12px; }
+.pp-mini { display: grid; grid-template-columns: repeat(auto-fill, minmax(144px, 1fr)); gap: 2px 12px; font-size: 12px; }
 .pp-mini div { display: flex; justify-content: space-between; gap: 6px; border-bottom: 1px dotted var(--line); padding: 1px 0; white-space: nowrap; }
 .pp-mini span { color: var(--muted); }
 .pp-mini b { font-weight: 600; font-variant-numeric: tabular-nums; }
@@ -113,6 +133,7 @@
   .pp-tile { padding: 4px 5px 5px; }
   .pp-tile b { font-size: 16px; }
   .pp-tile b small { font-size: 10px; margin-left: 2px; }
-  .pp-tile .lab { font-size: 10px; }
+  .pp-tile .lab { font-size: 10px; gap: 2px; }
+  .pp-tile .q { width: 14px; height: 14px; font-size: 10px; }
   .pp-tile .rk { font-size: 9.5px; }
 }

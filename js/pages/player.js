@@ -39,7 +39,7 @@ export async function render(el, [id = ''] = []) {
   const d = file.players[id];
   if (!d) return notFound(el);
 
-  const { DEFS, MODEL_WHY, ordinal, signedPct, derive, cellParts, cellColor, displayName, tip } = P;
+  const { DEFS, MODEL_WHY, ordinal, signedPct, derive, cellParts, cellColor, displayName, tip, qualifies } = P;
   const unpack = (arr, offset, extra) => { const o = { ...extra }; file.cols.forEach((k, i) => { o[k] = arr[i + offset]; }); return derive(o); };
   const career = unpack(d.c, 1, { n: d.c[0] });
   const seasonInfo = new Map(coreData.seasons.map(s => [s.vs, s]));
@@ -61,7 +61,8 @@ export async function render(el, [id = ''] = []) {
   const tile = k => {
     if (HIDE_IF_NONE[k] && !career[HIDE_IF_NONE[k]]) return null;
     let [main, small] = cellParts(career, k);
-    if (OF[k]) small = `of ${career[OF[k]]}`;
+    if (OF[k] && !career[OF[k]]) [main, small] = ['–', null]; // never had the chance
+    else if (OF[k]) small = `of ${career[OF[k]]}`;
     else if (k === 'jv') small = `of ${career.jn}`;
     else if (small) small = small.replace('/', ' of ');
     if (k === 'idx' && career.cx) small = `${career.co} vs ${fmt(career.cx, 0)}`;
@@ -102,7 +103,8 @@ export async function render(el, [id = ''] = []) {
         s.cvN ? mini('Voted right', `${s.cv} of ${s.cvN}`) : null,
         mini('Votes against', s.va + (s.vn ? ` + ${s.vn} cancelled` : '')),
         idols ? mini('Idols', idols) : null,
-        mini('Confessionals', s.cf + (s.idx == null ? '' : ` (${signedPct(s.idx)})`)),
+        // The "vs expected" percent needs 10+ expected confessionals behind it to mean anything.
+        mini('Confessionals', s.cf + (s.idx != null && qualifies(s, 'idx') ? ` (${signedPct(s.idx)})` : '')),
         s.jn ? mini('Jury votes', `${s.jv} of ${s.jn}`) : null,
         s.sc == null ? null : mini('Model score', fmt(s.sc * 100, 0), MODEL_WHY)),
       s.eps.length ? strip(s) : null);
