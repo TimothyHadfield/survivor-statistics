@@ -30,7 +30,12 @@ fs.writeFileSync(path.join(CACHE, 'RUBRIC.md'), RUBRIC_MD);
 export function clean(w) {
   let s = w.replace(/<ref[^>]*\/>/g, '').replace(/<ref[\s\S]*?<\/ref>/g, '').replace(/<!--[\s\S]*?-->/g, '');
   s = s.replace(/\{\|[\s\S]*?\|\}/g, '');
-  for (let i = 0; i < 6; i++) s = s.replace(/\{\{[^{}]*\}\}/g, '');
+  // Recent episode pages are mostly confessional transcripts: {{Confessional|tribe|TEXT|Full Name|Short|image}}.
+  // Keep those as `Name (confessional): "TEXT"`; every other template is dropped, innermost first.
+  const conf = x => x.replace(/\{\{Confessional\|[^|{}]*\|([^{}]*?)\|([^|{}]*)\|([^|{}]*)(?:\|[^{}]*)?\}\}/gi,
+    (m, text, full, short) => `\n${(short || full).trim()} (confessional): "${text.trim()}"\n`);
+  for (let i = 0; i < 6; i++) { s = conf(s); s = s.replace(/\{\{(?!Confessional\|)[^{}]*\}\}/gi, ''); }
+  s = s.replace(/\{\{[^{}]*\}\}/g, '');
   s = s.replace(/\[\[(?:File|Image|Category):[^\]]*\]\]/gi, '');
   s = s.replace(/\[\[[^\]|]*\|([^\]]*)\]\]/g, '$1').replace(/\[\[([^\]]*)\]\]/g, '$1');
   s = s.replace(/\[https?:\S+\s([^\]]*)\]/g, '$1').replace(/<[^>]+>/g, '').replace(/'{2,}/g, '');
@@ -122,7 +127,7 @@ console.log('anchors:', anchors.map(a => `${a.key} ${a.name} ${a.text.length}`).
 
 // Season-level text (fetch-episodes.mjs): Wikipedia's short summary of every episode, plus the Survivor Wiki
 // episode "Story" where one was written. Long stories keep their start and their end (the Tribal Council).
-const EP_HEAD = 4000, EP_TAIL = 2000;
+const EP_HEAD = 6000, EP_TAIL = 3000;
 function seasonEpisodes(vs) {
   const f = path.join(CACHE, 'episodes', vs + '.json');
   if (!fs.existsSync(f)) return [];
@@ -139,6 +144,32 @@ function seasonEpisodes(vs) {
 }
 // "Russell H." never appears in prose, so fall back to the first word of the name.
 const count = (hay, needle) => { if (!needle) return 0; const n = hay.split(needle).length - 1; return n || hay.split(needle.split(' ')[0]).length - 1; };
+
+// The readers read a Markdown copy with short lines (file-reading tools cut very long lines);
+// the .json twin is what check-rating.mjs validates against.
+const wrap = t => t.split('\n').map(line => { const out = []; let cur = ''; for (const w of line.split(' ')) { if (cur.length + w.length > 300) { out.push(cur); cur = w; } else cur = cur ? cur + ' ' + w : w; } out.push(cur); return out.join('\n'); }).join('\n');
+function toMarkdown(p) {
+  const L = [`# Reading packet ${p.vs}-${p.reader}: season "${p.name}"`, ''];
+  if (p.note) L.push(`**${p.note}**`, '');
+  L.push(`Castaways to rate (${p.castaways.length}), in this order: ${p.castaways.map(c => `${c.id} ${c.name}`).join(', ')}`, '');
+  if (p.anchors.length) {
+    L.push(`# PART 1: ANCHOR ACCOUNTS (${p.anchors.length}; other seasons; rate these first, under "anchors")`, '');
+    for (const a of p.anchors) L.push(`## Anchor key ${a.key}: ${a.name}, season "${a.season}"`, '', wrap(a.text), '');
+  }
+  L.push(`# PART 2: THE SEASON, EPISODE BY EPISODE (${p.episodes.length} episodes with text)`, '');
+  for (const e of p.episodes) {
+    L.push(`## Episode ${e.ep}${e.title ? `: ${e.title}` : ''}`, '');
+    if (e.summary) L.push('Summary: ' + wrap(e.summary), '');
+    if (e.story) L.push('Story:', wrap(e.story), '');
+  }
+  L.push(`# PART 3: EACH CASTAWAY'S OWN ACCOUNT (${p.castaways.length})`, '');
+  for (const c of p.castaways) {
+    L.push(`## Castaway id ${c.id}: ${c.name} (${c.full}), age ${c.age ?? '?'}, ${c.returning ? 'returning player' : 'first time playing'}${c.thin ? ', THIN (very little text anywhere)' : ''}`, '');
+    if (c.profile) L.push('Pre-season profile: ' + wrap(c.profile), '');
+    L.push(c.text ? 'Account of this season:\n' + wrap(c.text) : '(No account of their own. Use the episode text only.)', '');
+  }
+  return L.join('\n');
+}
 
 let missing = [], truncated = 0, thinTotal = 0, total = 0;
 const stats = {};
@@ -170,6 +201,7 @@ for (const season of core.seasons) {
       note: reader === 'H' ? 'This packet stops about a third of the way through the season on purpose. Score only what is shown.' : undefined,
       anchors: reader === 'H' ? [] : shuffle(anchors, 'anchor' + season.vs + reader), castaways, episodes: early };
     fs.writeFileSync(path.join(PACKETS, `${season.vs}-${reader}.json`), JSON.stringify(packet, null, 1));
+    fs.writeFileSync(path.join(PACKETS, `${season.vs}-${reader}.md`), toMarkdown(packet));
   }
   const accK = Math.round(cast.reduce((s, c) => s + Math.min(c._full.length, HEAD + TAIL), 0) / 1000);
   console.log(`${season.vs} ${season.name}: ${cast.length} castaways, accounts ${accK}k + episodes ${Math.round(epText.length / 1000)}k chars (${episodes.filter(e => e.story).length} stories, ${episodes.filter(e => e.summary).length} summaries), thin ${cast.filter(c => c.thin).length}`);

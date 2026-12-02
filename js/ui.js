@@ -60,7 +60,7 @@ export function table(cols, rows, opts = {}) {
   const draw = () => {
     thead.innerHTML = '';
     thead.append(h('tr', cols.map(c => {
-      const th = h('th' + (c.num ? '.num' : ''), { onclick: () => { asc = sortKey === c.key ? !asc : !c.num; sortKey = c.key; draw(); } }, c.label, c.help ? help(c.help) : null);
+      const th = h('th' + (c.num ? '.num' : ''), { onclick: e => { if (e.target.closest('.q')) return; /* the "?" opens its tip, it doesn't sort */ asc = sortKey === c.key ? !asc : !c.num; sortKey = c.key; draw(); } }, c.label, c.help ? help(c.help) : null);
       if (c.key === sortKey) th.classList.add('sorted', ...(asc ? ['asc'] : []));
       return th;
     })));

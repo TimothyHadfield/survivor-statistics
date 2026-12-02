@@ -1,5 +1,6 @@
 /* Shared look. Page-specific styles go in css/<page>.css (one file per page builder). */
 :root {
+  color-scheme: dark; /* native dropdowns and scrollbars follow the dark theme (Safari drew them white) */
   --bg: #14110e; --panel: #1f1a15; --panel2: #29221b; --line: #3a3027;
   --text: #f1e9dc; --muted: #a8998a; --accent: #f28c28; --accent2: #2fa39a;
   --good: #3fae5a; --bad: #d9534f; --radius: 10px;
