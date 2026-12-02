@@ -158,14 +158,16 @@ function survival(ctx) {
   const head = [];
   if (up.length) head.push(h('p', 'Lasting longer went with higher rated ', bold(up.map(L)), '.'));
   if (down.length) head.push(h('p', 'Leaving sooner went with higher rated ', bold(down.map(L)), '.'));
-  if (shrinks.length) head.push(h('p.sub', names(shrinks), ': the link shrinks by over half with text volume controlled.'));
+  const hinds = order.filter(i => D.traits[i].hind?.flag === 'drop' && ['holds', 'shrinks', 'fades'].includes(SV[i].verdict));
+  const both = hinds.length && hinds.length === shrinks.length && hinds.every(i => shrinks.includes(i)); // one line, not two
+  if (shrinks.length) head.push(h('p.sub', names(shrinks), ': the link shrinks by over half with text volume controlled',
+    both ? [', and part looks like hindsight.', help(WHY_HIND)] : '.'));
   if (fades.length) head.push(h('p.sub', names(fades), ': the link fades with text volume controlled.'));
   for (const [sign, words] of [[1, 'lasting longer'], [-1, 'leaving sooner']]) {
     const list = of('hidden', sign, 'ctl');
     if (list.length) head.push(h('p.sub', names(list), `: went with ${words}, only with text volume controlled.`));
   }
-  const hinds = order.filter(i => D.traits[i].hind?.flag === 'drop' && ['holds', 'shrinks', 'fades'].includes(SV[i].verdict));
-  if (hinds.length) head.push(h('p.sub', names(hinds), ': part of the link looks like hindsight.', help(WHY_HIND)));
+  if (hinds.length && !both) head.push(h('p.sub', names(hinds), ': part of the link looks like hindsight.', help(WHY_HIND)));
   if (!head.length) head.push(h('p', 'No rated trait shows a link with finish beyond chance.'));
   if (D.seasonsRated < D.minCount) head.push(h('p.sub', `Only ${D.seasonsRated} seasons so far: an early look, not a finding.`));
 
@@ -254,7 +256,8 @@ function winners(ctx) {
   const vsCast = h('section.panel',
     titled('Winner vs their cast', 'Winner’s rating minus the average of everyone rated in that cast, in points. Tested like Survival, but exploratory.'),
     few ? h('p.muted.rt-few', `Too few rated winners for a finding (${W.list.length} of ${D.minCount}).`)
-      : top != null ? h('div.rt-head', h('p', 'Winners sat furthest above their casts on rated ', h('b', D.traits[top].label.toLowerCase()), ` (${signed(W.vsCast[top].diff, 1)}).`)) : null,
+      : top != null ? h('div.rt-head', h('p', 'Winners sat furthest above their casts on rated ', h('b', D.traits[top].label.toLowerCase()), ` (${signed(W.vsCast[top].diff, 1)}).`),
+        D.traits[top].hind?.flag === 'drop' ? h('p.sub', 'Part of that looks like hindsight: the readers knew who won.', help(WHY_HIND)) : null) : null,
     traitRows(ctx, order, i => {
       const l = W.vsCast[i];
       return [divBar(maxD, l.diff, '.win'), h('span.rt-val', signed(l.diff, 1)), h('span.rt-nn', 'n ' + l.winners), cell(chip(l.verdict, l.plain.r))];
@@ -362,7 +365,7 @@ function overTime(ctx) {
       const r = T.returnees[i];
       return [divBar(maxR, r.diff), h('span.rt-val', signed(r.diff, 1)), h('span.rt-nn', `n ${r.n}`),
         h('span.rt-nn.wide', r.n ? `${r.up} up · ${r.down} down` : ''), r.n < D.minCount ? tag('Too few') : D.traits[i].grey ? tag('Disagree') : r.sig ? tag('Beyond chance', '.mid') : tag('Chance')];
-    }, '.c6', { foot: h('div.rt-row.rt-axis', h('span.rt-lab'), axisEnds('← lower later', 'higher later →'), h('span.rt-val', 'pts'), h('span.rt-nn', 'players'), h('span.rt-nn.wide'), h('span')) }) : null);
+    }, '.c6', { foot: h('div.rt-row.rt-axis', h('span.rt-lab'), axisEnds('← lower', 'higher →'), h('span.rt-val', 'pts'), h('span.rt-nn', 'players'), h('span.rt-nn.wide'), h('span')) }) : null);
 
   // ---- shifts after the merge
   const tot = i => T.shift[i].up + T.shift[i].down, maxS = Math.max(1, ...T.shift.map(x => Math.max(x.up, x.down)));
