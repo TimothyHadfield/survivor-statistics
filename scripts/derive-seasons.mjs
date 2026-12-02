@@ -211,7 +211,8 @@ for (const s of summary) {
     idolsPlayed: idolPlays.length, advPlayed: plays.length - idolPlays.length,
     returnees: castOut.filter(c => c.prev > 0).length,
     age: ages.length ? round(mean(ages), 1) : null,
-    quits: cast.filter(c => /Quit|Withdrew/.test(c.result || '')).length,
+    // "Quit EoE" = left the Edge of Extinction after being voted out: already out of the game, so not a quit.
+    quits: cast.filter(c => /Quit|Withdrew/.test(c.result || '') && !/Quit EoE/.test(c.result)).length,
     medevacs: cast.filter(c => /Medically evacuated/.test(c.result || '')).length,
   });
 }

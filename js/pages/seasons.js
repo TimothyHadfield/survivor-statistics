@@ -123,7 +123,7 @@ function overTime(rows, names) {
     panel('Days played', [
       big(`39 → ${firstShort.days}`, `from S${firstShort.n}`),
       chart([{ name: 'Days', color: COLOR.a, points: pts('days', v => v + ' days') }], { yMin: 20, yMax: 45 }),
-    ], { help: 'Cut to 26 days in season 41 for COVID quarantine. Every season since has stayed at 26.' }),
+    ], { help: 'Cut to 26 days in season 41 because of the COVID-19 pandemic. Every season since has stayed at 26.' }),
 
     panel('Cast size', [
       big(String(biggest.cast), `most · S${biggest.n} ${biggest.name}`),
@@ -175,7 +175,7 @@ function eras(list) {
     ['Cast size', e => fmt(e.cast, 1)],
     ['Avg age', e => fmt(e.age, 1)],
     ['Returning players', e => two(pct(e.returnees / e.players), `${e.returnees} of ${e.players}`), 'Cast spots filled by someone who had played a US season before.'],
-    ['Idols played', e => two(fmt(e.idolsPlayed, 1), 'per season'), 'Hidden immunity idols played. The first idol appeared in season 11.'],
+    ['Idols played', e => two(fmt(e.idolsPlayed, 1), 'per season'), 'Hidden immunity idols played. The first one was played in season 11.'],
     ['Other advantages', e => two(fmt(e.advPlayed, 1), 'per season'), 'Extra votes, steal-a-votes and the like, counted when played.'],
     ['Women winners', e => `${e.winnersF} of ${e.seasons}`],
     ['Final 3 seasons', e => `${e.final3} of ${e.seasons}`, 'Seasons where three finalists faced the jury instead of two.'],
