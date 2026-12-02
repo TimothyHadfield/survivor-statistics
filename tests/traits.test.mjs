@@ -144,7 +144,9 @@ test('traits: the false-alarm control and the verdict words follow the stated ru
     }
   }
   const word = (i, l) => (A.traits[i].grey ? 'disagree' : l.plain.r == null ? 'few'
-    : l.plain.sig && l.ctl.sig && Math.sign(l.plain.r) === Math.sign(l.ctl.r) ? 'holds' : l.plain.sig ? 'fades' : l.ctl.sig ? 'hidden' : 'none');
+    : l.plain.sig && l.ctl.sig && Math.sign(l.plain.r) === Math.sign(l.ctl.r) ? (Math.abs(l.ctl.r) < Math.abs(l.plain.r) / 2 ? 'shrinks' : 'holds')
+      : l.plain.sig ? 'fades' : l.ctl.sig ? 'hidden' : 'none');
+  assert.equal(A.shrink, 0.5);
   A.survival.forEach((l, i) => assert.equal(l.verdict, word(i, l), `${T.traits[i].key} verdict`));
   A.winners.vsCast.forEach((l, i) => assert.equal(l.verdict, l.winners < A.minCount ? 'few' : word(i, l), `${T.traits[i].key} winner verdict`));
 });
@@ -160,7 +162,14 @@ test('traits: a trait the readers disagree on is greyed and never makes a headli
       assert.ok(['disagree', 'few'].includes(A.winners.vsCast[i].verdict));
       assert.ok(!A.winners.vsFinal[i].sig && !A.time.returnees[i].sig);
     }
-    if (a.hind) assert.ok(a.hind.n >= 15, `${t.key}: hindsight shown only with enough cases`);
+    // Hindsight test: shown only with enough cases; "drop" = early-text scores track the finish clearly less.
+    const hs = REL.hindsight?.[t.key];
+    assert.equal(a.hind != null, !!hs && hs.n >= 15, `${t.key}: hindsight shown only with enough cases`);
+    if (a.hind) {
+      assert.deepEqual([a.hind.n, a.hind.early, a.hind.full], [hs.n, hs.earlyWithFinish, hs.fullWithFinish]);
+      const d = Math.abs(hs.fullWithFinish) - Math.abs(hs.earlyWithFinish);
+      assert.equal(a.hind.flag, d > 0.0999 ? 'drop' : d < -0.0999 ? 'rise' : 'same', `${t.key} hindsight flag`);
+    }
   });
 });
 

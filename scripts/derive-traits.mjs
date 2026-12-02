@@ -17,6 +17,9 @@ const each = f => K.map((k, i) => f(i, k));
 const MIN_ROWS = 20;        // a trait needs this many scored castaways before any test is run
 const MIN_COUNT = 10;       // nothing from fewer cases than this is shown as a finding
 const AGREE_MIN = 0.5;      // reader agreement below this: greyed and left out of the headlines
+const SHRINK = 0.5;         // controlled link under this share of the plain one: "shrinks", not "holds"
+const HIND_MIN = 15;        // hindsight numbers are shown from this many castaways
+const HIND_GAP = 0.1;       // early-text and full-text links this far apart count as different
 
 // ---------------------------------------------------------------- who got how far
 const castaways = raw('castaways');   // one row per castaway per season: place, jury, finalist, winner
@@ -85,7 +88,8 @@ const grey = i => !(REL.traits[K[i]]?.rho >= AGREE_MIN);
 function verdict(i, l) {
   if (grey(i)) return 'disagree';
   if (l.plain.r == null) return 'few';
-  if (l.plain.sig && l.ctl.sig && Math.sign(l.plain.r) === Math.sign(l.ctl.r)) return 'holds';
+  // With hundreds of castaways a tiny leftover still passes the test, so "holds" also needs half the size to remain.
+  if (l.plain.sig && l.ctl.sig && Math.sign(l.plain.r) === Math.sign(l.ctl.r)) return Math.abs(l.ctl.r) < SHRINK * Math.abs(l.plain.r) ? 'shrinks' : 'holds';
   if (l.plain.sig) return 'fades';
   if (l.ctl.sig) return 'hidden';
   return 'none';
@@ -175,16 +179,22 @@ const mergeRows = R.filter(r => r.merge);
 const shift = each((i, k) => ({ up: R.filter(r => r.shift?.[k] === 1).length, down: R.filter(r => r.shift?.[k] === -1).length }));
 
 // ---------------------------------------------------------------- 4. how it was rated
-const traits = T.traits.map((t, i) => {
+const hindFlag = (early, full) => {
+  if (early == null || full == null) return null;
+  const d = Math.abs(full) - Math.abs(early);
+  return d >= HIND_GAP - 1e-9 ? 'drop' : d <= -HIND_GAP + 1e-9 ? 'rise' : 'same';
+};
+const traits =T.traits.map((t, i) => {
   const rel = REL.traits[t.key] || {}, h = REL.hindsight?.[t.key];
   return { key: t.key, label: t.label, def: t.def, rated: R.filter(r => r.s[i] != null).length,
     rho: rel.rho ?? null, gap: rel.gap ?? null, grey: grey(i),
-    // Hindsight test: a third reader saw only the first third of each account.
-    hind: h && h.n >= 15 ? { n: h.n, r: h.r, shift: h.shift, early: h.earlyWithFinish, full: h.fullWithFinish } : null };
+    // Hindsight test: a third reader saw only the first third of each account. If those early scores track the
+    // finish less than the full-account scores do ("drop"), knowing the ending is feeding the link.
+    hind: h && h.n >= HIND_MIN ? { n: h.n, r: h.r, shift: h.shift, early: h.earlyWithFinish, full: h.fullWithFinish, flag: hindFlag(h.earlyWithFinish, h.fullWithFinish) } : null };
 });
 
 write('traits-analysis.json', {
-  rubric: T.rubric, scale: T.scale, iters: S.ITERS, fdr: S.FDR_Q, minGroup: S.MIN_GROUP, minCount: MIN_COUNT, agreeMin: AGREE_MIN,
+  rubric: T.rubric, scale: T.scale, iters: S.ITERS, fdr: S.FDR_Q, minGroup: S.MIN_GROUP, minCount: MIN_COUNT, agreeMin: AGREE_MIN, shrink: SHRINK, hindGap: HIND_GAP,
   seasonsTotal: core.seasons.length, seasonsRated: ratedSeasons.length, rows: R.length, rowsTotal: castaways.length,
   traits, eras: ERAS,
   // How far whole casts got, for every season (rated or not): what the tests check against outside sources.

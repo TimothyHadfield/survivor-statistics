@@ -32,12 +32,18 @@ const rot = label => h('span.rt-rot', { title: label }, label);
 const bold = (names) => names.flatMap((n, i) => [i ? (i === names.length - 1 ? ' and ' : ', ') : '', h('b', n)]);
 
 const VERDICT = {
-  holds: 'Holds', fades: 'Fades', hidden: 'Controlled only', none: 'No link', disagree: 'Disagree', few: 'Too few',
+  holds: 'Holds', shrinks: 'Shrinks', fades: 'Fades', hidden: 'Controlled only', none: 'No link', disagree: 'Disagree', few: 'Too few',
 };
-const WHY_VERDICT = 'Holds: still there with text volume controlled. Fades: gone once it is. Disagree: the two readers differ too much to use.';
+const WHY_VERDICT = 'Holds: still there with text volume controlled. Shrinks: there, under half the size. Fades: gone. Controlled only: shows only then.';
+const WHY_HIND = 'A third reader saw only the first third of each account, in five seasons. Their scores’ link with finish, against full-account scores for the same castaways.';
+const HIND = {
+  drop: 'Early text tracks the finish less: part of this link looks like hindsight.',
+  rise: 'Early text tracks the finish at least as much: little sign of hindsight.',
+  same: 'About the same from early text: little sign of hindsight.',
+};
 const WHY_VOLUME = 'Players who last longer get more written about them. ○ compares players with similar amounts of text. Strict: it can also hide a real link.';
 function chip(verdict, r) {
-  const tone = verdict === 'holds' ? (r > 0 ? '.good' : '.bad') : verdict === 'hidden' ? '.mid' : '';
+  const tone = verdict === 'holds' ? (r > 0 ? '.good' : '.bad') : verdict === 'hidden' || verdict === 'shrinks' ? '.mid' : '';
   return h('span.rt-chip' + tone, VERDICT[verdict]);
 }
 const cell = (...kids) => h('span.rt-c', kids);
@@ -146,13 +152,20 @@ function survival(ctx) {
   const max = Math.max(0.4, Math.ceil(Math.max(...SV.flatMap(l => [l.plain.r, l.ctl.r, l.plain.lo, l.plain.hi].filter(v => v != null).map(Math.abs)), 0) * 10) / 10);
 
   // Headline: what holds, what fades.
-  const of = (v, sign) => order.filter(i => SV[i].verdict === v && (sign == null || Math.sign(SV[i].plain.r) === sign));
-  const up = of('holds', 1), down = of('holds', -1), fades = of('fades'), hidden = of('hidden');
+  const of = (v, sign, side = 'plain') => order.filter(i => SV[i].verdict === v && (sign == null || Math.sign(SV[i][side].r) === sign));
+  const names = list => bold(list.map(i => D.traits[i].label));
+  const up = of('holds', 1), down = of('holds', -1), shrinks = of('shrinks'), fades = of('fades');
   const head = [];
   if (up.length) head.push(h('p', 'Lasting longer went with higher rated ', bold(up.map(L)), '.'));
   if (down.length) head.push(h('p', 'Leaving sooner went with higher rated ', bold(down.map(L)), '.'));
-  if (fades.length) head.push(h('p.sub', bold(fades.map(i => D.traits[i].label)), `: the link fades with text volume controlled.`));
-  if (hidden.length) head.push(h('p.sub', bold(hidden.map(i => D.traits[i].label)), `: a link shows only with text volume controlled.`));
+  if (shrinks.length) head.push(h('p.sub', names(shrinks), ': the link shrinks by over half with text volume controlled.'));
+  if (fades.length) head.push(h('p.sub', names(fades), ': the link fades with text volume controlled.'));
+  for (const [sign, words] of [[1, 'lasting longer'], [-1, 'leaving sooner']]) {
+    const list = of('hidden', sign, 'ctl');
+    if (list.length) head.push(h('p.sub', names(list), `: went with ${words}, only with text volume controlled.`));
+  }
+  const hinds = order.filter(i => D.traits[i].hind?.flag === 'drop' && ['holds', 'shrinks', 'fades'].includes(SV[i].verdict));
+  if (hinds.length) head.push(h('p.sub', names(hinds), ': part of the link looks like hindsight.', help(WHY_HIND)));
   if (!head.length) head.push(h('p', 'No rated trait shows a link with finish beyond chance.'));
   if (D.seasonsRated < D.minCount) head.push(h('p.sub', `Only ${D.seasonsRated} seasons so far: an early look, not a finding.`));
 
@@ -189,15 +202,21 @@ function survival(ctx) {
     const split = (label, x) => h('div.rt-row.flat', h('span.rt-lab', label),
       track(m2, { v: x.plain.r, v2: x.ctl.r, solid: x.plain.p != null && x.plain.p < 0.05 }),
       h('span.rt-val', signed(x.plain.r)), h('span.rt-val.ring', signed(x.ctl.r)), h('span.rt-nn', 'n ' + x.n));
-    detailEl.replaceChildren(
+    const hb = t.hind, m3 = hb ? Math.max(0.4, Math.ceil(Math.max(Math.abs(hb.early), Math.abs(hb.full)) * 10) / 10) : 0;
+    const hrow = (label, v) => h('div.rt-row.flat', h('span.rt-lab', label), track(m3, { v }), h('span.rt-val', signed(v)), h('span.rt-nn', 'n ' + hb.n));
+    detailEl.replaceChildren(...[
       titled(`${t.label} · rated`, t.def, chip(l.verdict, l.plain.r)),
-      h('div.rt-meta', `Rated for ${t.rated} of ${D.rows}`, ' · readers agree ', t.rho == null ? '–' : fmt(t.rho, 2), t.grey ? h('b.rt-warn', ' · readers disagree') : null),
+      h('div.rt-meta', coverage(D, t), ' · readers agree ', t.rho == null ? '–' : fmt(t.rho, 2), t.grey ? h('b.rt-warn', ' · readers disagree') : null),
       h('div.rt-sub', h('h3', 'How far each third got', help(state.ctl ? 'Thirds of the rating after removing what text volume explains of it, inside each cast.' : 'Castaways sorted into thirds by rating inside their own cast. Ties stay together.')), sw),
       thirds,
       h('div.rt-sub', h('h3', 'Before and after the merge'), h('span.rt-chip', 'Exploratory'),
         help('To the merge: does the rating go with reaching it? After: among merge players, with finishing higher? A look, not a finding. Grey dot = could easily be chance.')),
       h('div.rt-rows.c5b', split('To the merge', l.pre), split('After the merge', l.post),
-        h('div.rt-row.rt-axis', h('span.rt-lab'), axisEnds('← worse', 'better →'), h('span.rt-val', '●'), h('span.rt-val.ring', '○'), h('span.rt-nn'))));
+        h('div.rt-row.rt-axis', h('span.rt-lab'), axisEnds('← worse', 'better →'), h('span.rt-val', '●'), h('span.rt-val.ring', '○'), h('span.rt-nn'))),
+      hb ? h('div.rt-sub', h('h3', 'Hindsight check'), help(WHY_HIND)) : null,
+      hb ? h('div.rt-rows.c4', hrow('Early text only', hb.early), hrow('Full account', hb.full)) : null,
+      hb ? h('p.rt-hs' + (hb.flag === 'drop' ? '.warn' : ''), HIND[hb.flag]) : null,
+    ].filter(Boolean));
   }
   detail();
   return { node: h('div.rt-split', over, detailEl), detail };
@@ -327,7 +346,7 @@ function overTime(ctx) {
       })));
     detailEl.replaceChildren(
       titled(`${t.label} · rated`, t.def),
-      h('div.rt-meta', `Rated for ${t.rated} of ${D.rows}`, t.grey ? h('b.rt-warn', ' · readers disagree') : null),
+      h('div.rt-meta', coverage(D, t), t.grey ? h('b.rt-warn', ' · readers disagree') : null),
       h('div.rt-legend', h('span', h('i.rt-key', { style: `background:${C.cast}` }), 'cast average'), h('span', h('i.rt-key.band'), 'middle of the cast'), h('span', h('i.rt-dot.win'), 'winner')),
       s, eras);
   }
@@ -337,7 +356,7 @@ function overTime(ctx) {
   const maxR = Math.max(0.5, Math.ceil(Math.max(...T.returnees.map(r => Math.abs(r.diff ?? 0))) * 2) / 2);
   const orderR = byGreyThen(D, i => T.returnees[i].diff);
   const back = h('section.panel',
-    titled('Returning players: first season vs later', 'Each returnee’s later ratings (averaged) minus their first-season rating, one pair per player. Casts differ, so read it loosely.'),
+    titled('Returning players: first season vs later', 'Later ratings minus the first season, one pair per player. People are asked back after standing out, so some drop is expected.'),
     T.players ? null : h('p.muted', 'No returning player is rated in two seasons yet.'),
     T.players ? traitRows(ctx, orderR, i => {
       const r = T.returnees[i];
@@ -380,16 +399,19 @@ function method(ctx) {
     traitRows(ctx, byGreyThen(D, i => D.traits[i].rho), i => {
       const t = D.traits[i];
       return [h('span.rt-track.zero', h('i.rt-half', { style: `left:${D.agreeMin * 100}%` }), h('i.rt-fill' + (t.grey ? '.dim' : ''), { style: `left:0;width:${clamp(t.rho ?? 0, 0, 1) * 100}%` }), h('b.rt-in', t.rho == null ? '–' : fmt(t.rho, 2))),
-        h('span.rt-val', t.gap == null ? '–' : fmt(t.gap, 2)), h('span.rt-nn', `${t.rated} of ${D.rows}`)];
-    }, '.c4b', { top: h('div.rt-row.rt-axis.top', h('span.rt-lab'), h('span', 'Agreement'), h('span.rt-val', 'Gap', help('Average distance between the two readers’ scores, in points.')), h('span.rt-nn', 'Rated', help('Castaways both readers found evidence for.'))) }),
+        h('span.rt-val', t.gap == null ? '–' : fmt(t.gap, 2)), h('span.rt-nn' + (t.rated < D.rows / 2 ? '.low' : ''), `${pct(t.rated / D.rows)} · ${t.rated}`)];
+    }, '.c4b', { top: h('div.rt-row.rt-axis.top', h('span.rt-lab'), h('span', 'Agreement'), h('span.rt-val', 'Gap', help('Average distance between the two readers’ scores, in points.')), h('span.rt-nn', 'Rated', help(`Share of the ${D.rows} castaway-seasons both readers found evidence for. The rest have no score on that trait.`))) }),
     M.overlap?.length ? h('div.rt-n', 'Most alike: ', M.overlap.slice(0, 2).map(([a, b, r]) => `${labelOf(D, a)} and ${labelOf(D, b).toLowerCase()} (${signed(r)})`).join('; '), help('Correlation between two traits’ ratings. No pair is close enough (0.8) to be the same thing twice.')) : null);
 
-  const hinds = D.traits.filter(t => t.hind);
+  const hinds = D.traits.filter(t => t.hind), drops = hinds.filter(t => t.hind.flag === 'drop');
   const hind = h('section.panel',
-    titled('Hindsight test', 'A third reader saw only the first third of each account. If early scores track the finish less, knowing the ending is inflating the link.'),
+    titled('Hindsight test', 'A third reader saw only the first third of each account, in five seasons. If early scores track the finish less, knowing the ending is inflating the link.'),
+    hinds.length ? h('div.rt-head', h('p.sub', drops.length
+      ? [bold(drops.map(t => t.label)), ': early text tracks the finish less. Part of those links looks like hindsight.']
+      : 'Early text tracks the finish about as well as the full accounts.')) : null,
     hinds.length
-      ? h('div.scroll', h('table.t', h('thead', h('tr', h('th', 'Trait'), h('th.num', 'Early vs full', help('Correlation of the first-third scores with the full-account scores.')), h('th.num', 'With finish: early'), h('th.num', 'full'), h('th.num', 'n'))),
-        h('tbody', hinds.map(t => h('tr', h('th', t.label), h('td.num', fmt(t.hind.r, 2)), h('td.num', signed(t.hind.early)), h('td.num', signed(t.hind.full)), h('td.num', t.hind.n))))))
+      ? h('div.scroll', h('table.t.rt-hind', h('thead', h('tr', h('th', 'Trait'), h('th.num', 'Finish: early'), h('th.num', 'full'), h('th.num', 'Early vs full', help('How closely the early-text scores match the full-account scores (correlation).')), h('th.num', 'n'))),
+        h('tbody', hinds.map(t => h('tr' + (t.hind.flag === 'drop' ? '.drop' : ''), h('th', t.label), h('td.num', h('b', signed(t.hind.early))), h('td.num', h('b', signed(t.hind.full))), h('td.num', fmt(t.hind.r, 2)), h('td.num', t.hind.n))))))
       : h('p.muted', 'Not run yet. It needs a third reader on five seasons.'));
 
   // ---- every rating
@@ -430,4 +452,6 @@ function method(ctx) {
 
   return { node: h('div.grid.rt-method', how, agree, hind, all), ready };
 }
+/** "Rated for 311 of 917 (34%)": how many castaways have a score on the trait at all. */
+const coverage = (D, t) => h('span', `Rated for ${t.rated} of ${D.rows} `, h(t.rated < D.rows / 2 ? 'b.rt-warn' : 'span', `(${pct(t.rated / D.rows)})`));
 const labelOf = (D, key) => D.traits.find(t => t.key === key)?.label ?? key;
