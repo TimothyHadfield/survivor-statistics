@@ -27,6 +27,8 @@ h3 { font-size: 14px; margin: 0 0 4px; }
 #tabs .foot a { display: inline; padding: 0; color: var(--accent); }
 #tabs .foot a:hover { background: none; text-decoration: underline; }
 #view { flex: 1; min-width: 0; overflow: auto; padding: 16px 20px 24px; }
+/* The page's host div (js/app.js) adds no box of its own, so a page that sets height: 100% fills #view. */
+#view > div { display: contents; }
 
 /* Panels: blocks laid out for density (no heavy card borders). */
 .grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); }

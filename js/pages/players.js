@@ -158,8 +158,7 @@ const state = { q: '', group: 'overview', season: 0, winners: false, minSeasons:
 
 export async function render(el) {
   ensureCss();
-  // The shell hands each page its own <div>; this page fills the screen and scrolls its table instead.
-  if (el.id !== 'view') el.classList.add('pl-host');
+  // This page fills the screen and scrolls its table instead (the shell's host div has no box of its own).
   const [coreData, data] = await Promise.all([core(), loadJSON('data/players.json')]);
   const rows = toRows(data, coreData);
 

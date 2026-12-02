@@ -3,7 +3,7 @@
 //         #/patterns  #/traits  #/tribes  #/cast   (the last four share the Patterns tab and its sub-nav)
 import { loadJSON } from './ui.js';
 
-export const VERSION = '2026-12-01.3';
+export const VERSION = '2026-12-01.4';
 
 // route key -> [page module, highlighted tab]
 const ROUTES = {
@@ -43,7 +43,7 @@ async function route() {
       }
       view.append(nav);
     }
-    const host = document.createElement('div');
+    const host = document.createElement('div'); // display: contents (css/style.css), so pages can fill #view
     view.append(host);
     await mod.render(host, params.map(decodeURIComponent));
   } catch (e) {

@@ -32,7 +32,6 @@ function notFound(el) {
 export async function render(el, [id = ''] = []) {
   const P = await shared();
   P.ensureCss();
-  if (el.id !== 'view') el.classList.add('pp-host'); // full height on a laptop so the two columns scroll on their own
   const coreData = await core();
   const person = coreData.players[id];
   if (!person) return notFound(el);

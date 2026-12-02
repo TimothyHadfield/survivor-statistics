@@ -55,13 +55,16 @@ const psKey = new Map(PS.map(p => [p.vs + '|' + p.id, p]));
 const get = (vs, id) => psKey.get(vs + '|' + id);
 const bySeason = groupBy(PS, p => p.vs);
 
-// Merge: the first stage where boot_mapping shows a "Merged" tribe; the merge cast is who is on it.
+// Merge: the first episode where boot_mapping shows a "Merged" tribe; the merge cast is everyone on it in that
+// episode. Taking the whole episode, not only its first stage, fixes survivoR's season 48 rows, which leave
+// Shauhin off the first merged stage (11 rows, Wikipedia: 12) and list him twice in the next one. For every
+// other season the later stages of the merge episode are subsets of the first, so nothing else changes.
 const merge = {};
 for (const [vs, rows] of Object.entries(groupBy(bootMap, r => r.version_season))) {
   const merged = rows.filter(r => r.tribe_status === 'Merged' && (r.game_status === 'In the game' || r.game_status === 'Returned'));
   const order = Math.min(...merged.map(r => r.order));
-  const first = merged.filter(r => r.order === order);
-  merge[vs] = { ep: Math.min(...first.map(r => r.episode)), ids: new Set(first.map(r => r.castaway_id)) };
+  const ep = Math.min(...merged.filter(r => r.order === order).map(r => r.episode));
+  merge[vs] = { ep, ids: new Set(merged.filter(r => r.episode === ep).map(r => r.castaway_id)) };
   for (const id of merge[vs].ids) { const p = get(vs, id); if (p) p.madeMerge = true; }
 }
 

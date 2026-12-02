@@ -29,6 +29,19 @@ test('truth: 22 women and 28 men have won through season 50', () => {
   assert.equal(W.filter(w => seasonNo(w.vs) >= 26 && seasonNo(w.vs) <= 39 && w.gender === 'Male').length, 11);
 });
 
+// Merge sizes (opened 2026-12-01): https://en.wikipedia.org/wiki/Survivor_48 "Charity was eliminated before
+// the remaining 12 were officially merged"; https://en.wikipedia.org/wiki/Survivor:_Thailand "merged into the
+// Chuay Jai tribe when eight contestants remained"; https://en.wikipedia.org/wiki/Survivor:_Cook_Islands
+// "Aitutaki merged in the minority, four to Rarotonga's five". survivoR's boot_mapping leaves Shauhin off
+// season 48's first merged stage (and lists him twice in the next), so the merge cast must not trust one stage.
+test('truth: merge sizes on merge day: S48 12, S5 8, S13 9', () => {
+  const rows = all.find(x => x.id === 'pred-seasons').chart.rows;
+  const n = s => rows.find(r => seasonNo(r.vs) === s).n;
+  assert.equal(n(48), 12);
+  assert.equal(n(5), 8);
+  assert.equal(n(13), 9);
+});
+
 // https://en.wikipedia.org/wiki/Survivor_(American_TV_series) : Sandra Diaz-Twine won seasons 7 and 20,
 // Tony Vlachos won seasons 28 and 40; nobody else has won twice.
 test('truth: the only two-time winners are Sandra (S7, S20) and Tony (S28, S40)', () => {

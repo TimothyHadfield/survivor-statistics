@@ -49,10 +49,12 @@ export async function render(el, params) {
       draw();
     },
   }, label)));
-  el.append(h('div.sz', h('div.bar', h('h1', { style: 'margin:0' }, 'Seasons'), seg), body));
+  const root = h('div.sz', h('div.bar', h('h1', { style: 'margin:0' }, 'Seasons'), seg), body);
+  el.append(root);
 
   function draw() {
     seg.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.k === tab));
+    root.classList.toggle('sz-full', tab === 'list'); // the list fills the screen and scrolls inside its panel
     body.innerHTML = '';
     body.append(tab === 'time' ? overTime(rows, names) : tab === 'eras' ? eras(data.eras) : list(rows, names));
   }
@@ -80,7 +82,7 @@ function list(rows, names) {
     state.sort = cols[[...th.parentNode.children].indexOf(th)];
     state.asc = th.classList.contains('asc');
   });
-  return h('section.panel', h('div.scroll.sz-fill', t));
+  return h('section.panel.sz-listpanel', h('div.scroll.sz-fill', t));
 }
 
 // ---------------------------------------------------------------- Over time

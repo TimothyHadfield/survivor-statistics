@@ -44,7 +44,9 @@ All headline wording is made in the derive script, so the words and the test alw
 - **Confessional share:** the player's share of the season's confessionals. **Edit vs expected:** survivoR's
   `confessional_count ÷ exp_count − 1`; expected allows for tribals attended, idols and rewards.
 - **Tribe record:** share of pre-merge tribal immunity challenges won by the tribe the player was on at the time.
-- **Merge:** first episode where `boot_mapping.tribe_status` is merged; merge players = everyone still in then.
+- **Merge:** first episode where `boot_mapping.tribe_status` is merged; merge players = everyone on the merged
+  tribe in that episode (all its stages, not only the first: survivoR leaves Shauhin off season 48's first merged
+  stage, which made 11 instead of Wikipedia's 12; fixed 2026-12-01, test pins S48 12, S5 8, S13 9).
 - **Mixed season:** has both first-timers and people who played before. **Eras:** 1–20, 21–40, 41–50 (26-day game).
 - **Merge-day score:** a conditional-logit score from three pre-merge stats (confessionals, votes against, tribe
   immunity record), each z-scored inside the season; every season is scored by weights fitted on the other 49.
