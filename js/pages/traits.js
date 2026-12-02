@@ -119,7 +119,11 @@ export async function render(el, params) {
     mark();
   }
   draw();
-  if (state.back && state.back.hash === hashOf()) view.scrollTop = state.back.top;
+  if (state.back && state.back.hash === hashOf()) {
+    const top = state.back.top;
+    view.scrollTop = top;
+    section.ready?.then(() => { view.scrollTop = top; }); // the full table arrives a moment later
+  }
   state.back = null;
 }
 
@@ -150,6 +154,7 @@ function survival(ctx) {
   if (fades.length) head.push(h('p.sub', bold(fades.map(i => D.traits[i].label)), `: the link fades with text volume controlled.`));
   if (hidden.length) head.push(h('p.sub', bold(hidden.map(i => D.traits[i].label)), `: a link shows only with text volume controlled.`));
   if (!head.length) head.push(h('p', 'No rated trait shows a link with finish beyond chance.'));
+  if (D.seasonsRated < D.minCount) head.push(h('p.sub', `Only ${D.seasonsRated} seasons so far: an early look, not a finding.`));
 
   const over = h('section.panel.rt-over',
     titled('Rated traits and lasting longer', `Each castaway is compared with their own castmates. Tested against shuffling ratings inside every season; false alarms held to ${D.fdr * 100}% over the twelve traits.`),
@@ -395,7 +400,7 @@ function method(ctx) {
   const all = h('section.panel.wide',
     titled('Every rating', 'Each castaway’s rated score per trait in that season, 1–5. Tap a trait to sort.'),
     h('div.bar.rt-filter', search, pick, count), box);
-  loadJSON('data/traits.json').then(T => {
+  const ready = loadJSON('data/traits.json').then(T => {
     const seasons = Object.fromEntries(c.seasons.map(s => [s.vs, s]));
     const rows = T.rows.map(r => {
       const p = c.players[r.id], ps = p?.seasons.find(s => s.vs === r.vs);
@@ -423,6 +428,6 @@ function method(ctx) {
     drawAll();
   }).catch(e => { box.replaceChildren(h('p.muted', `Couldn’t load the ratings (${e.message}).`)); });
 
-  return { node: h('div.grid.rt-method', how, agree, hind, all) };
+  return { node: h('div.grid.rt-method', how, agree, hind, all), ready };
 }
 const labelOf = (D, key) => D.traits.find(t => t.key === key)?.label ?? key;
