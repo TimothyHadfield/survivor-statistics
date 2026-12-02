@@ -153,7 +153,8 @@ const f4fire = tribals.filter(t => t.kind === 'f4fire').map(t => {
 });
 const fireTiebreaks = tribals.filter(t => t.res === 'fire' || t.kind === 'fire').map(t => {
   const rows = vh.filter(r => r.version_season === t.vs && r.order === t.order && r.vote_event === 'Fire challenge');
-  return { vs: t.vs, left: t.left, won: rows.find(r => r.vote_event_outcome === 'Won').castaway_id, lost: t.out, vote: t.kind === 'fire' ? null : t.voteStr };
+  const won = rows.find(r => r.vote_event_outcome === 'Won').castaway_id;
+  return { vs: t.vs, left: t.left, won, lost: t.out, vote: t.kind === 'fire' ? null : t.voteStr, place: cast.get(t.vs + '|' + won).place };
 });
 
 const marginBuckets = { tie: 0, 1: 0, 2: 0, 3: 0, '4+': 0 };

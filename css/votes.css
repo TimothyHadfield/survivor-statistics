@@ -1,0 +1,65 @@
+/* Votes tab only. Everything is scoped under .votes; shared look lives in css/style.css. */
+.votes .v-seg button { padding: 6px 12px; }
+.votes .bar { margin-bottom: 10px; }
+.votes select { -webkit-appearance: none; appearance: none; max-width: 100%; padding-right: 30px; background: var(--panel2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%23a8998a'/%3E%3C/svg%3E") no-repeat right 10px center; }
+
+/* Big numbers first */
+.votes .v-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 12px; position: relative; }
+.votes .v-stat { background: var(--panel); border-radius: var(--radius); padding: 10px 12px; min-width: 0; }
+.votes .v-stat b { display: block; font-size: 28px; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.votes .v-stat span { color: var(--muted); font-size: 12px; }
+.votes .v-stat small { display: block; color: var(--muted); font-size: 11px; opacity: .8; }
+
+/* Help bubbles: anchor to the panel title / stat row so they never run off a phone screen */
+.votes .panel > h2, .votes .v-stat { position: relative; }
+.votes .panel > h2 .q, .votes .v-stat .q { position: static; }
+.votes .panel > h2 .q .tip, .votes .v-stat .q .tip { top: 100%; left: 0; width: min(280px, 100%); min-width: 200px; margin-top: 4px; text-align: left; line-height: 1.35; }
+.votes .v-stat:nth-child(n+2) .q .tip { left: auto; right: 0; }
+
+/* Lists scroll inside their panel at a fixed height, so sorting never moves the page */
+.votes .v-list { max-height: 296px; }
+.votes .v-list.tall { max-height: 420px; }
+.votes .v-list.short { max-height: 190px; margin-top: 8px; }
+.votes .v-pair { white-space: nowrap; }
+.votes .v-wrap { display: inline-block; max-width: 150px; white-space: normal; line-height: 1.25; }
+.votes .v-s { color: var(--muted); font-size: 11px; }
+
+/* Bars with the count beside them */
+.votes .v-bars { display: grid; gap: 6px; }
+.votes .v-bar { display: grid; grid-template-columns: minmax(96px, 42%) 1fr auto; gap: 8px; align-items: center; font-size: 13px; }
+.votes .v-bar-l { color: var(--muted); line-height: 1.2; }
+.votes .v-bar-t { height: 14px; background: var(--panel2); border-radius: 4px; overflow: hidden; }
+.votes .v-bar-t i { display: block; height: 100%; border-radius: 4px; }
+.votes .v-bar-v { font-variant-numeric: tabular-nums; min-width: 64px; text-align: right; }
+.votes .v-bar-v small { color: var(--muted); }
+
+.votes .v-legend { display: flex; flex-wrap: wrap; gap: 12px; font-size: 12px; color: var(--muted); margin-top: 4px; }
+.votes .v-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; }
+.votes .v-note { margin: 8px 0 0; font-size: 12px; color: var(--muted); }
+.votes .v-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+
+/* Three figures side by side (first boots, merge boots) */
+.votes .v-kv { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; }
+.votes .v-kv b { display: block; font-size: 22px; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.votes .v-kv span { display: block; font-size: 12px; color: var(--muted); line-height: 1.25; }
+.votes .v-kv small { display: block; font-size: 11px; color: var(--muted); opacity: .8; }
+
+/* Laptop: panels wide enough for a four-column table (two across at 1280, three at 1440) */
+@media (min-width: 761px) {
+  .votes .grid { grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); }
+}
+
+@media (max-width: 760px) {
+  .votes .v-seg { display: flex; width: 100%; }
+  .votes .v-seg button { flex: 1; padding: 7px 4px; }
+  .votes .v-stats { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+  .votes .v-stat { flex: 1 1 30%; padding: 7px 9px; }
+  .votes .v-stats.n4 .v-stat { flex-basis: 40%; }
+  .votes .v-stat b { font-size: 22px; }
+  .votes .v-stat .q .tip, .votes .v-stat:nth-child(n+2) .q .tip { left: 0; right: auto; }
+  .votes .v-stats.n5 .v-stat:nth-child(2) .q .tip { left: 50%; transform: translateX(-50%); }
+  .votes .v-stats.n5 .v-stat:nth-child(3) .q .tip, .votes .v-stats.n5 .v-stat:nth-child(5) .q .tip,
+  .votes .v-stats.n4 .v-stat:nth-child(2n) .q .tip { left: auto; right: 0; }
+  .votes .v-list { max-height: 264px; }
+  .votes .v-list.tall { max-height: 360px; }
+}
