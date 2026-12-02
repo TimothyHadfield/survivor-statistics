@@ -187,7 +187,8 @@ write('traits-analysis.json', {
   rubric: T.rubric, scale: T.scale, iters: S.ITERS, fdr: S.FDR_Q, minGroup: S.MIN_GROUP, minCount: MIN_COUNT, agreeMin: AGREE_MIN,
   seasonsTotal: core.seasons.length, seasonsRated: ratedSeasons.length, rows: R.length, rowsTotal: castaways.length,
   traits, eras: ERAS,
-  stages: ratedSeasons.map(vs => { const all = [...P.values()].filter(p => p.vs === vs); return { vs, rated: bySeason[vs].length, c: stageCount(all) }; }),
+  // How far whole casts got, for every season (rated or not): what the tests check against outside sources.
+  stages: core.seasons.map(({ vs }) => { const all = [...P.values()].filter(p => p.vs === vs); return { vs, rated: bySeason[vs]?.length ?? 0, c: stageCount(all) }; }),
   base: stageCount(R),
   survival,
   winners: { list: winnersList, avg: wAvg.map(v => round(v, 2)), vsCast, vsFinal },
