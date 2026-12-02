@@ -25,6 +25,8 @@ export async function render(el, params) {
   const ctx = makeCtx(C, D);
   const draw = { records: () => records(ctx), types: () => types(ctx), who: () => who(ctx), matter: () => matter(ctx), tribes: () => tribes(ctx) };
 
+  // The shell scrolls #view; el is a host div inside it.
+  const scroller = el.closest('#view') || el;
   const body = h('div.ch-body');
   const seg = h('div.seg', SECTIONS.map(([k, label]) => h('button', { 'data-k': k, onclick: () => show(k) }, label)));
   const show = k => {
@@ -35,13 +37,13 @@ export async function render(el, params) {
   };
   const root = h('div.ch',
     // Remember the scroll spot when leaving through a link, so Back returns to it.
-    { onclick: e => { if (e.target.closest('a[href]')) state.back = { sec, top: el.scrollTop }; } },
+    { onclick: e => { if (e.target.closest('a[href]')) state.back = { sec, top: scroller.scrollTop }; } },
     h('div.bar', h('h1', 'Challenges'), seg,
       h('span.muted.ch-meta', `${fmt(D.meta.challenges)} challenges · ${D.meta.seasons} seasons`)),
     body);
   el.append(root);
   show(sec);
-  if (state.back?.sec === sec) el.scrollTop = state.back.top;
+  if (state.back?.sec === sec) scroller.scrollTop = state.back.top;
   state.back = null;
 }
 
