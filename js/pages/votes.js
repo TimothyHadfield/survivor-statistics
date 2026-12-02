@@ -358,7 +358,9 @@ export async function render(el, params = []) {
   const body = key === 'idols' ? idolSection(D) : key === 'shape' ? shapeSection(D) : key === 'together' ? await togetherSection(D, params[1]) : key === 'jury' ? jurySection(D) : tribalSection(D, params[1]);
   if (mine !== turn) return; // a newer route started while this one was loading
   el.append(h('div.votes', h('div.bar', seg), body));
-  watchScroll(el);
-  el.scrollTop = history.state?.votesY || 0;
+  const scroller = el.closest('#view'); // the shell scrolls #view; el is a host div inside it
+  if (!scroller) return;                // the shell already moved on to another page
+  watchScroll(scroller);
+  scroller.scrollTop = history.state?.votesY || 0;
   requestAnimationFrame(() => { busy = false; });
 }
