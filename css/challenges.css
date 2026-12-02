@@ -1,0 +1,46 @@
+/* Challenges tab only. Everything is scoped under .ch. */
+.ch > .bar h1 { margin: 0 6px 0 0; }
+.ch .seg { max-width: 100%; overflow-x: auto; }
+.ch .seg button { white-space: nowrap; }
+.ch .seg.ch-kinds { flex-wrap: wrap; }
+.ch-meta { margin-left: auto; font-size: 12px; }
+
+/* Headline numbers: the biggest thing on each section. */
+.ch-heroes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 12px; }
+.ch-heroes.two { grid-template-columns: repeat(2, 1fr); }
+.ch-hero { background: var(--panel); border-radius: var(--radius); padding: 10px 12px; min-width: 0; }
+.ch-hero b { display: block; font-size: 30px; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.ch-hero > span { display: block; color: var(--accent); font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
+.ch-hero small { display: block; color: var(--muted); font-size: 12px; margin-top: 2px; }
+
+/* Panels: fixed-height lists so switching Career / One season never moves the page. */
+.ch-grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); }
+.ch-list { height: 300px; max-height: none; }
+.ch-list.ch-short { height: 262px; }
+.ch-list.ch-tall { height: 420px; }
+.ch-grid.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.ch-split { display: grid; grid-template-columns: 1.25fr 1fr; gap: 14px; align-items: start; }
+.ch-note { margin: 6px 0 0; font-size: 12px; }
+.ch-n { font-size: 11px; }
+.ch-gap { margin-top: 12px; }
+.ch-heat th { cursor: default; }
+.ch-heat td.num { color: var(--text); }
+
+/* Help bubbles open under the panel title and stay inside the panel. */
+.ch .panel h2 { position: relative; }
+.ch .panel h2 .q { position: static; }
+.ch .panel h2 .q .tip { top: 100%; left: 0; width: min(260px, 100%); }
+.ch .bar { position: relative; }
+.ch .bar .q { position: static; }
+.ch .bar .q .tip { top: 100%; left: 0; width: min(280px, 100%); }
+
+@media (max-width: 760px) {
+  .ch > .bar h1 { display: none; }
+  .ch-meta { display: none; }
+  .ch .seg button { padding: 5px 8px; }
+  .ch-heroes { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .ch-hero { padding: 8px 10px; }
+  .ch-hero b { font-size: 24px; }
+  .ch-grid, .ch-grid.two, .ch-split { grid-template-columns: 1fr; }
+  .ch-list { height: 276px; }
+}
