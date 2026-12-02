@@ -30,7 +30,7 @@ export const STAT = [
   'sc', 'sw', 'sp', 'sl',
 ];
 /** Career stats that get a "rank among all players". */
-export const RANKED = ['n', 'day', 'win', 'fin', 'ii', 'ir', 'ti', 'tr', 'du', 'cw', 'tc', 'ts', 'vc', 'va', 'vn', 'cv', 'idf', 'idp', 'nul', 'adv', 'cf', 'jv'];
+export const RANKED = ['n', 'day', 'win', 'fin', 'ii', 'ir', 'ti', 'tr', 'du', 'tc', 'ts', 'vc', 'va', 'vn', 'idf', 'idp', 'nul', 'adv', 'cf', 'jv'];
 
 const key = (vs, id) => vs + '|' + id;
 const ps = new Map(); // player-season records

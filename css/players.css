@@ -1,0 +1,118 @@
+/* Players list (#/players) and player page (#/player/<id>). Loaded by js/pages/players.js. */
+
+/* "?" bubbles placed by JS so they are never cut off by a scrolling panel or the screen edge. */
+.q.pl-tip .tip { position: fixed; z-index: 50; }
+
+/* ---------- list ---------- */
+.pl-page { display: flex; flex-direction: column; height: 100%; min-height: 0; }
+.pl-bar { margin-bottom: 8px; flex-wrap: nowrap; }
+.pl-bar input[type=search] { flex: 1; min-width: 0; }
+.pl-bar select { flex: 0 1 auto; min-width: 0; max-width: 190px; text-overflow: ellipsis; }
+.pl-count { white-space: nowrap; font-size: 12px; }
+.pl-seg { align-self: flex-start; flex: none; max-width: 100%; overflow-x: auto; margin-bottom: 8px; }
+.pl-seg button { white-space: nowrap; }
+
+/* Switch (on/off filter). */
+.pl-switch { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; white-space: nowrap; user-select: none; }
+.pl-switch input { position: absolute; opacity: 0; pointer-events: none; }
+.pl-switch i { width: 34px; height: 20px; border-radius: 10px; background: var(--panel2); border: 1px solid var(--line); position: relative; transition: background .15s; flex: none; }
+.pl-switch i::after { content: ""; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%; background: var(--muted); transition: transform .15s, background .15s; }
+.pl-switch input:checked + i { background: var(--accent2); }
+.pl-switch input:checked + i::after { transform: translateX(14px); background: #fff; }
+.pl-switch input:focus-visible + i { outline: 2px solid var(--accent); }
+
+.pl-body { flex: 1; min-height: 0; display: flex; gap: 14px; }
+.pl-main { flex: 1; min-width: 0; display: flex; flex-direction: column; padding: 6px 8px; }
+.pl-main .pl-scroll { flex: 1; min-height: 0; max-height: none; }
+.pl-empty { padding: 10px 6px; margin: 0; }
+
+.pl-table th { white-space: normal; line-height: 1.15; vertical-align: bottom; z-index: 2; }
+.pl-table th .q { margin-left: 3px; }
+.pl-table tbody tr { cursor: pointer; }
+.pl-table td small { color: var(--muted); font-size: 11px; margin-left: 4px; }
+.pl-table .pl-rank { width: 1%; padding-right: 2px; font-size: 11px; cursor: default; }
+.pl-table .pl-name { position: sticky; left: 0; background: var(--panel); text-align: left; max-width: 190px; overflow: hidden; text-overflow: ellipsis; }
+.pl-table thead th.pl-name { z-index: 3; cursor: default; }
+.pl-table tr:hover td.pl-name { background: var(--panel2); }
+.pl-table .pl-name a { color: var(--text); }
+.pl-crown { color: #c8962a; margin-left: 4px; font-size: 11px; }
+
+.pl-leaders { width: 300px; flex: none; overflow: auto; }
+.pl-lead { margin-bottom: 12px; }
+.pl-lead h3 { color: var(--muted); font-size: 12px; font-weight: 600; margin-bottom: 2px; }
+.pl-lead-row { display: grid; grid-template-columns: minmax(0, 1fr) 60px minmax(44px, auto); gap: 8px; align-items: center; padding: 2px 0; color: var(--text); font-size: 13px; }
+.pl-lead-row small { color: var(--muted); font-size: 11px; }
+.pl-lead-row:hover { text-decoration: none; background: var(--panel2); }
+.pl-lead-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pl-lead-bar { height: 8px; background: var(--panel2); border-radius: 4px; overflow: hidden; }
+.pl-lead-bar i { display: block; height: 100%; background: var(--accent); border-radius: 4px; }
+.pl-tied { font-size: 11px; margin: 0; }
+
+@media (max-width: 1100px) { .pl-leaders { display: none; } }
+@media (max-width: 760px) {
+  .pl-table .pl-wide { display: none; }
+  .pl-table { font-size: 12px; }
+  .pl-table th, .pl-table td { padding: 5px 4px; }
+  .pl-table .pl-name { max-width: 118px; }
+  .pl-main { padding: 4px; }
+  .pl-seg button { padding: 5px 8px; }
+  .pl-bar select { max-width: 132px; padding: 7px 6px; }
+}
+
+/* ---------- player page ---------- */
+.pp-head { margin-bottom: 10px; }
+.pp-back { font-size: 12px; }
+.pp-head h1 { font-size: 30px; line-height: 1.1; margin: 2px 0 6px; }
+.pp-head h1 small { font-size: 13px; font-weight: 400; color: var(--muted); margin-left: 8px; }
+.pp-facts { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.pp-facts .chip { font-size: 13px; padding: 2px 10px; }
+.pp-facts .chip a { color: inherit; }
+
+.pp-cols { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 14px; align-items: start; }
+.pp-group h3 { font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); font-weight: 600; margin: 10px 0 4px; }
+.pp-group:first-of-type h3 { margin-top: 2px; }
+.pp-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 6px; }
+.pp-tile { background: var(--panel2); border-radius: 8px; padding: 5px 8px 6px; min-width: 0; }
+.pp-tile b { display: block; font-size: 19px; line-height: 1.2; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pp-tile b small { font-size: 11px; font-weight: 400; color: var(--muted); margin-left: 4px; }
+.pp-tile .lab { font-size: 11px; color: var(--muted); white-space: nowrap; }
+.pp-tile .rk { display: block; font-size: 10.5px; color: var(--accent); white-space: nowrap; }
+
+.pp-season { padding: 10px 0; border-top: 1px solid var(--line); }
+.pp-season:first-of-type { border-top: 0; padding-top: 2px; }
+.pp-season header { display: flex; flex-wrap: wrap; gap: 8px; align-items: baseline; }
+.pp-season header a { font-size: 15px; font-weight: 600; }
+.pp-line { margin: 2px 0 6px; font-size: 12px; color: var(--muted); }
+.pp-mini { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 2px 12px; font-size: 12px; }
+.pp-mini div { display: flex; justify-content: space-between; gap: 6px; border-bottom: 1px dotted var(--line); padding: 1px 0; white-space: nowrap; }
+.pp-mini span { color: var(--muted); }
+.pp-mini b { font-weight: 600; font-variant-numeric: tabular-nums; }
+
+.pp-strip { overflow-x: auto; margin-top: 8px; }
+.pp-strip table { border-collapse: collapse; font-size: 11px; font-variant-numeric: tabular-nums; }
+.pp-strip th { position: sticky; left: 0; background: var(--panel); text-align: left; font-weight: 400; color: var(--muted); padding: 1px 8px 1px 0; white-space: nowrap; }
+.pp-strip td { width: 21px; min-width: 21px; text-align: center; padding: 1px 0; }
+.pp-strip tr:first-child td { color: var(--muted); }
+.pp-strip td.off { opacity: .35; }
+.pp-strip .ok { color: var(--good); }
+.pp-strip .gone { color: var(--bad); font-weight: 700; }
+.pp-strip .star { color: #c8962a; }
+.pp-strip s { color: var(--muted); margin-left: 1px; }
+.pp-strip .zero { color: var(--line); }
+
+/* Laptop: career and seasons side by side, each scrolling on its own so the page itself doesn't. */
+@media (min-width: 761px) {
+  .pp { display: flex; flex-direction: column; height: 100%; min-height: 0; }
+  .pp-cols { flex: 1; min-height: 0; align-items: stretch; }
+  .pp-cols > .panel { overflow: auto; min-height: 0; }
+}
+@media (max-width: 760px) {
+  .pp-cols { grid-template-columns: minmax(0, 1fr); }
+  .pp-head h1 { font-size: 26px; }
+  .pp-tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; }
+  .pp-tile { padding: 4px 5px 5px; }
+  .pp-tile b { font-size: 16px; }
+  .pp-tile b small { font-size: 10px; margin-left: 2px; }
+  .pp-tile .lab { font-size: 10px; }
+  .pp-tile .rk { font-size: 9.5px; }
+}
