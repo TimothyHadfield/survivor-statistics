@@ -40,7 +40,8 @@ function nm(id) {
   const p = P(id);
   if (!p) return id;
   const short = (p.name || '').replace(/\s[A-Z]\.$/, ''), full = p.full || short;
-  if (!short || full.toLowerCase().startsWith(short.split(' ')[0].toLowerCase())) return full;
+  const words = full.toLowerCase().split(' '), sh = short.toLowerCase();
+  if (!short || words[0].startsWith(sh.split(' ')[0]) || words.includes(sh)) return full; // already in the name ("Cochran")
   return short + ' ' + full.split(' ').slice(1).join(' ');
 }
 const who = id => (P(id) ? playerLink(id, nm(id)) : h('span', '–'));
@@ -336,7 +337,7 @@ function jurySection(D) {
         { label: 'Tied for fewest', value: T.fewestTied },
         { label: 'Another finalist had fewer', value: T.fewestNo, color: A2 },
       ].map(b => ({ ...b, note: `of ${T.seasons}` }))), { help: 'Compares votes against each finalist over the whole season (idol-cancelled votes left out). About a coin flip.' }),
-      panel('Do jurors vote for who voted them out?', [
+      panel('Jurors and who voted them out', [
         bars([
           { label: 'Finalist voted them out', value: K.votedOutBy.yes / K.votedOutBy.n, note: of(K.votedOutBy.yes, K.votedOutBy.n) },
           { label: 'Finalist did not', value: K.notBy.yes / K.notBy.n, note: of(K.notBy.yes, K.notBy.n) },

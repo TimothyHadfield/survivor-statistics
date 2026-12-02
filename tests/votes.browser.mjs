@@ -15,6 +15,14 @@ mkdirSync(out, { recursive: true });
 const pw = await import(pathToFileURL(join(homedir(), '.claude/tools/node_modules/playwright/index.mjs')).href);
 const SECTIONS = ['tribal', 'tribal/season', 'idols', 'shape', 'together', 'jury'];
 const problems = [];
+// The router redraws a moment after the address changes: wait until the section asked for is the one on screen.
+const ready = (page, sec) => page.waitForFunction(s => {
+  const [key, arg] = s.split('/');
+  const i = ['tribal', 'idols', 'shape', 'together', 'jury'].indexOf(key) + 1;
+  const v = document.querySelector('#view .votes');
+  if (!v || location.hash !== '#/votes/' + s || !v.querySelector('.v-seg button:nth-child(' + i + ').on') || !v.querySelector('.grid .panel')) return false;
+  return key !== 'tribal' || (arg === 'season') === !!v.querySelector('.seg:not(.v-seg) button:nth-child(2).on');
+}, sec, { timeout: 20000 });
 const bad = (where, what) => { problems.push(`${where}: ${what}`); console.log('  PROBLEM', where, what); };
 
 const browser = await pw.webkit.launch({ headless: true });
@@ -34,7 +42,7 @@ try {
     for (const sec of SECTIONS) {
       const where = `${name} ${sec}`;
       await page.goto(base + '#/votes/' + sec, { waitUntil: 'load' });
-      await page.waitForSelector('.votes .grid .panel', { timeout: 15000 });
+      await ready(page, sec);
       await page.waitForTimeout(400);
       if (sec === 'tribal') await page.screenshot({ path: join(out, `${name}-first-screen.png`) });
       const info = await page.evaluate(() => {
@@ -91,16 +99,16 @@ try {
 
     // Switching section keeps the switch where it was.
     await page.goto(base + '#/votes/tribal', { waitUntil: 'load' });
-    await page.waitForSelector('.votes .v-seg');
+    await ready(page, 'tribal');
     const segBefore = await page.locator('.votes .v-seg').boundingBox();
     await page.click('.votes .v-seg button:nth-child(5)');
-    await page.waitForFunction(() => location.hash === '#/votes/jury' && document.querySelector('.votes .v-seg button:nth-child(5).on'));
+    await ready(page, 'jury');
     const segAfter = await page.locator('.votes .v-seg').boundingBox();
     if (Math.abs(segBefore.y - segAfter.y) > 1 || Math.abs(segBefore.x - segAfter.x) > 1 || Math.abs(segBefore.width - segAfter.width) > 1) bad(name, 'section switch moved when tapped');
 
     // Back returns to the same place: scroll down, open a player, go back.
     await page.goto(base + '#/votes/idols', { waitUntil: 'load' });
-    await page.waitForSelector('.votes .grid .panel');
+    await ready(page, 'idols');
     await page.evaluate(() => { document.getElementById('view').scrollTop = 500; });
     await page.waitForTimeout(300);
     const y0 = await page.evaluate(() => document.getElementById('view').scrollTop);
@@ -108,7 +116,7 @@ try {
     await page.waitForFunction(() => location.hash.startsWith('#/player/'));
     await page.waitForTimeout(500);
     await page.goBack();
-    await page.waitForSelector('.votes .grid .panel');
+    await ready(page, 'idols');
     await page.waitForTimeout(400);
     const y1 = await page.evaluate(() => document.getElementById('view').scrollTop);
     console.log(name, 'back: scroll', y0, '->', y1);
@@ -121,7 +129,7 @@ try {
     const p2 = await ctx2.newPage();
     for (const sec of SECTIONS) {
       await p2.goto(base + '#/votes/' + sec, { waitUntil: 'load' });
-      await p2.waitForSelector('.votes .grid .panel', { timeout: 15000 });
+      await ready(p2, sec);
       await p2.waitForTimeout(400);
       const { total, step } = await p2.evaluate(() => { const v = document.getElementById('view'); return { total: v.scrollHeight, step: v.clientHeight - 30 }; });
       for (let y = 0, i = 1; y < total - 40 && i <= 6; y += step, i++) {
