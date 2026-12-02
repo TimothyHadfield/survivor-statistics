@@ -107,6 +107,7 @@ function records(ctx) {
       ...r,
       iiR: r.iiA ? r.ii / r.iiA : null,
       indR: r.indA >= min ? r.ind / r.indA : null,
+      indI: r.indX ? r.ind / r.indX : null,
     }));
     const who = one ? [cPlayer, cSeason] : [cPlayer];
     const pick = (f, ...order) => rows.filter(f).sort(by(...order));
@@ -114,13 +115,13 @@ function records(ctx) {
       panel('Individual immunity', list([...who, num('ii', 'Wins'), num('iiA', 'Tries'), rate('iiR', 'Rate', { sortVal: r => r.iiA >= min ? r.iiR : null })],
         pick(r => r.ii > 0, ['ii', -1], ['iiA', 1]), 'ii'),
       { help: `Safety won alone. Tries leave out challenges sat out. Sorting by rate needs ${min} tries.` }),
-      panel('Best win rate', h('div', list([...who, num('ind', 'Wins'), num('indA', 'Tries'), rate('indR', 'Rate'), num('indX', 'Even odds', { fmt: v => fmt(v, 1) })],
+      panel('Best win rate', h('div', list([...who, num('ind', 'Wins', { fmt: (v, r) => `${r.ind} of ${r.indA}` }), rate('indR', 'Rate'), num('indI', 'vs chance', { fmt: times })],
         pick(r => r.indR != null, ['indR', -1], ['indA', -1]), 'indR', 30, '.ch-short'), note(`Individual challenges, immunity or reward. At least ${min} tries.`)),
-      { help: 'Even odds is how many wins pure chance would give. It rises late, when fewer players are left.' }),
+      { help: 'vs chance compares wins with even odds. It is fairer than rate, because late challenges have fewer players.' }),
       panel('Individual reward', list([...who, num('ir', 'Wins'), num('irA', 'Tries')],
         pick(r => r.ir > 0, ['ir', -1], ['irA', 1]), 'ir'),
       { help: 'Rewards won alone. Rewards a winner shared with friends count only for the winner.' }),
-      panel('Tribe and team wins', list([...who, num('trW', 'Tribe wins'), num('trA', 'of'), num('tmW', 'Team wins'), num('tmA', 'of')],
+      panel('Tribe and team wins', list([...who, num('trW', 'Tribe', { fmt: (v, r) => `${r.trW} of ${r.trA}` }), num('tmW', 'Team', { fmt: (v, r) => r.tmA ? `${r.tmW} of ${r.tmA}` : '–' })],
         pick(r => r.trW + r.tmW > 0, ['trW', -1], ['trA', 1]), 'trW'),
       { help: 'Tribe is before the merge, team is random teams after it. Only challenges the player took part in.' }),
       panel('Immunity streaks', list([cPlayer, cSeason, num('len', 'In a row')],
