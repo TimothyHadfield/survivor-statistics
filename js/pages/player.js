@@ -36,6 +36,7 @@ export async function render(el, [id = ''] = []) {
   const coreData = await core();
   const person = coreData.players[id];
   if (!person) return notFound(el);
+  const traitsP = import('../traits-widget.js' + (V ? '?v=' + V : '')).then(m => m.playerTraits(id)).catch(() => null); // rated traits, if any
   const file = await loadJSON(`data/players-d${bucketOf(id)}.json`);
   const d = file.players[id];
   if (!d) return notFound(el);
@@ -113,5 +114,6 @@ export async function render(el, [id = ''] = []) {
   const stripWhy = 'Dot: survived that tribal. X: eliminated. Struck number: votes cancelled. Star: individual immunity. Faded: out of the game.';
   const seasonsPanel = h('section.panel', h('h2', seasons.length > 1 ? 'Seasons' : 'Season', tip(stripWhy)), seasons.map(seasonBlock));
 
+  const traits = await traitsP; if (traits) careerPanel.append(traits); // after the measured numbers
   el.append(h('div.pp', head, h('div.pp-cols', careerPanel, seasonsPanel)));
 }

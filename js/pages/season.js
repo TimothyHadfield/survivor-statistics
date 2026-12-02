@@ -28,6 +28,7 @@ export async function render(el, params) {
     return;
   }
   const s = all.seasons[i], prev = all.seasons[i - 1], next = all.seasons[i + 1];
+  const traitsP = import('../traits-widget.js' + Q).then(m => m.seasonTraits(vs)).catch(() => null); // rated traits, if any
   const d = await loadJSON(`data/seasons/${vs}.json`);
   const by = Object.fromEntries(d.cast.map(p => [p.id, p]));
   const link = id => playerLink(id, by[id]?.name || c.players[id]?.name || id);
@@ -126,7 +127,7 @@ export async function render(el, params) {
   el.append(h('div.sz', hero, h('div.sz-cols',
     h('div.sz-col',
       ordered(1, panel('Boot order', h('div.scroll.sz-tall', boot))),
-      ordered(4, panel('Episodes', h('div.scroll.sz-tall', episodes)))),
+      ordered(4, panel('Episodes', h('div.scroll.sz-tall', episodes))), await traitsP),
     h('div.sz-col',
       ordered(2, panel('Final vote', final, { help: 'Who each juror voted for at the final tribal council.' })),
       ordered(3, panel('Tribe map', [mapLegend, map], { help: 'Each square is one episode, coloured by tribe: swaps and the merge show as colour changes.' })),

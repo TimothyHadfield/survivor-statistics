@@ -1,0 +1,47 @@
+/* Rated traits panels (js/traits-widget.js) on the player and season pages. Everything is prefixed tw-. */
+.tw-h { display: flex; align-items: center; gap: 0; }
+.tw-how { margin-left: auto; font-size: 12px; font-weight: 400; text-transform: none; letter-spacing: 0; }
+.tw-scroll { overflow-x: auto; }
+.tw-key { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 11px; color: var(--muted); margin-top: 6px; align-items: center; }
+.tw-key > span { display: inline-flex; align-items: center; gap: 4px; }
+
+/* bars (player page) */
+.tw-bar { display: inline-block; width: 46px; height: 8px; border-radius: 4px; background: var(--panel2); overflow: hidden; vertical-align: middle; flex: none; }
+.tw-bar i { display: block; height: 100%; background: var(--accent2); border-radius: 4px; }
+.tw-bar.none { background: none; border: 1px dashed var(--muted); opacity: .6; }
+.tw-one .tw-bar i { opacity: .45; }
+.tw-one b { color: var(--muted); }
+
+/* player page: sits under the measured career tiles, inside the Career panel */
+.tw-player { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); }
+table.tw-p { border-collapse: collapse; font-size: 12px; font-variant-numeric: tabular-nums; }
+table.tw-p th { text-align: left; font-weight: 400; color: var(--muted); padding: 2px 10px 2px 0; white-space: nowrap; }
+table.tw-p thead th { font-weight: 600; font-size: 12px; }
+table.tw-p tbody th { position: sticky; left: 0; background: var(--panel); }
+table.tw-p td { padding: 2px 12px 2px 0; white-space: nowrap; }
+table.tw-p td b { display: inline-block; width: 24px; text-align: right; margin-left: 5px; font-weight: 600; }
+table.tw-p .tw-rk { color: var(--accent); font-size: 11px; margin-left: 6px; }
+table.tw-p td.tw-gap { color: var(--muted); }
+table.tw-p td.tw-gap .tw-rk { color: var(--muted); font-style: italic; margin-left: 8px; }
+table.tw-p .tw-shift { font-size: 9px; color: var(--muted); margin-left: 2px; }
+table.tw-p.tight .tw-bar { width: 28px; }
+table.tw-p.tight td { padding-right: 8px; }
+table.tw-p.tight .tw-rk { margin-left: 3px; font-size: 10.5px; }
+
+/* season page: cast grid */
+.tw-season .tw-scroll { max-height: none; }
+table.tw-grid th, table.tw-grid td { padding: 2px 2px; }
+table.tw-grid thead th { vertical-align: bottom; }
+table.tw-grid thead th.num { text-align: center; }
+.tw-rot { display: inline-block; writing-mode: vertical-rl; transform: rotate(180deg); white-space: nowrap; font-size: 12px; }
+table.tw-grid th.sorted::after { display: block; text-align: center; }
+table.tw-grid td:nth-child(2), table.tw-grid th:nth-child(2) { position: sticky; left: 0; background: var(--panel); z-index: 1; max-width: 104px; overflow: hidden; text-overflow: ellipsis; padding-right: 6px; }
+table.tw-grid thead th:nth-child(2) { z-index: 2; }
+.tw-sq { display: inline-block; min-width: 30px; height: 20px; line-height: 20px; border-radius: 3px; text-align: center; font-size: 11.5px; color: var(--text); font-variant-numeric: tabular-nums; }
+.tw-sq.none { color: var(--line); }
+.tw-key .tw-sq { min-width: 18px; height: 16px; line-height: 16px; font-size: 10px; }
+table.tw-grid tfoot td { border-top: 2px solid var(--line); border-bottom: 0; color: var(--muted); font-size: 12px; padding-top: 4px; }
+table.tw-grid tfoot td:nth-child(2) { position: sticky; left: 0; background: var(--panel); }
+
+/* season page on a phone/tablet: its columns become one list ordered by .sz-o1..5; this panel goes last */
+@media (max-width: 999px) { .tw-season { order: 6; } }
