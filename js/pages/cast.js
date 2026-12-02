@@ -155,9 +155,9 @@ function viewWho({ data, sub, setSub }) {
   const allRet = w.returning.filter(r => r.ret === r.cast).length, mixed = w.returning.filter(r => r.ret > 0 && r.ret < r.cast).length;
   const ret = panel('Returning players by season', h('div',
     columns(w.returning.map(r => ({ v: r.ret / r.cast, title: `S${r.s}: ${r.ret} of ${r.cast} returning`, on: r.ret === r.cast })), { max: 1, labels: [0, 9, 19, 29, 39, 49].map(i => [i, 'S' + (i + 1)]), height: 70 }),
-    h('p.cast-note', `${allRet} all-returnee seasons, ${mixed} mixed, ${w.returning.length - allRet - mixed} all new.`)), { wide: true });
+    h('p.cast-note', `${allRet} all-returnee seasons, ${mixed} mixed, ${w.returning.length - allRet - mixed} all new.`)));
 
-  return h('div', stats, h('div.grid', states, age, jobs, gender, flags, collar, cities, ret));
+  return h('div', stats, h('div.grid', age, jobs, h('div.cast-col', gender, flags, collar), states, h('div.cast-pair', cities, ret)));
 }
 
 // ------------------------------------------------------------------ Results
@@ -169,27 +169,30 @@ const METRICS = [
   ['win', 'Win', 'Share of the group\'s cast spots that ended in a win. One winner a season, so 5.5% overall.'],
   ['winners', 'Winners', 'The group\'s share of the 50 winners (dot) beside its share of all cast spots (tick).'],
 ];
-const HOLDS = 'A gap counts only if it keeps its sign in 99% of 4,000 season resamples, plus an exact test for rates.';
+const SCALE_MIN_N = 40;
+const HOLDS ='A gap counts only if it keeps its sign in 99% of 4,000 season resamples, plus an exact test for rates.';
 
 /** Sentence listing the differences that hold up for one metric. */
 function verdictLine(data, metric, word, dims) {
   const hits = [];
   for (const d of dims) for (const g of d.groups) {
     const v = g[metric].verdict;
-    if (v === 'higher' || v === 'lower') hits.push(`${g.k}${d.key === 'expMixed' ? ' (mixed casts)' : ''} ${v}`);
+    if (v === 'higher' || v === 'lower') hits.push(`${d.key === 'age' ? 'ages ' : ''}${g.k}${d.key === 'expMixed' ? ' (mixed casts)' : ''} ${v}`);
   }
   return h('p.cast-verdict' + (hits.length ? '.hit' : ''),
-    hits.length ? `${word}: holds up for ${hits.join(', ')}. The rest: about the same.` : `${word}: every group is about the same as everyone else.`, help(HOLDS));
+    hits.length ? `Holds up: ${hits.join(', ')}. Others about the same.` : 'No group differs. All about the same as everyone else.', help(HOLDS));
 }
 
 function viewResults({ data, sub, setSub }) {
   const metric = sub, shareMode = metric === 'winners', m = shareMode ? 'win' : metric, isPctl = m === 'pctl';
   const meta = METRICS.find(x => x[0] === metric);
   const pick = g => shareMode ? { v: g.win.share.v, lo: g.win.share.lo, hi: g.win.share.hi, ref: g.share } : { v: g[m].v, lo: g[m].lo, hi: g[m].hi };
-  const shown = data.groups.flatMap(d => d.groups.filter(g => g[m].verdict !== 'few').map(pick));
+  // The scale is set by the larger groups (40+ cast spots); a small group's wide range is cut off at the edge instead of squeezing everyone.
+  const shown = data.groups.flatMap(d => d.groups.filter(g => g[m].verdict !== 'few' && (shareMode || g.n >= SCALE_MIN_N)).map(pick));
   const lo = Math.min(...shown.map(s => Math.min(s.lo, s.ref ?? s.lo))), hi = Math.max(...shown.map(s => Math.max(s.hi, s.ref ?? s.hi)));
-  const scale = isPctl ? [Math.floor(lo - 2), Math.ceil(hi + 2)] : [0, Math.min(1, hi * 1.05)];
-  const show = v => isPctl ? fmt(v, 1) : pct(v);
+  const half = Math.ceil(Math.max(50 - lo, hi - 50) / 5) * 5; // finish: centred on 50, whole fives
+  const scale = isPctl ? [50 - half, 50 + half] : [0, Math.min(1, hi * 1.05)];
+  const show = v => isPctl ? fmt(v, Number.isInteger(v) ? 0 : 1) : pct(v);
 
   const panels = data.groups.map(d => {
     const base = (d.base || data.overall)[m];
@@ -228,20 +231,20 @@ function viewFirst({ data, c, sub, setSub }) {
     text: [h('b', pct(g[m].share.v)), small(` ${g[m].x}/${g[m].share.of}`), small({ class: 'ref' }, ` casts ${pct(g.share)}`)],
   })), scale, { goodHigh: false })));
   const player = id => c.players[id];
-  const list = panel('Every first out', h('div.scroll', table([
+  const list = panel('Every first out', h('div.scroll.cast-firsts', table([
     { key: 's', label: 'Season', num: true, cell: r => seasonLink(r.vs) },
     { key: 'name', label: 'Name', cell: r => playerLink(r.id, player(r.id).full) },
     { key: 'age', label: 'Age', num: true },
     { key: 'gender', label: 'Gender' },
     { key: 'how', label: 'How' },
-  ], data.first.list.map(r => ({ ...r, s: Number(r.vs.slice(2)), name: player(r.id).full })), { sort: 's', asc: true })),
-  { wide: true, help: 'First person to leave each season, by any route. Two of them later returned to the same game.' });
+  ], data.first.list.map(r => ({ ...r, how: r.how.replace(/^1st v/, 'V'), s: Number(r.vs.slice(2)), name: player(r.id).full })), { sort: 's', asc: true })),
+  { help: 'First person to leave each season, by any route. Two of them later returned to the same game.' });
   return h('div',
     h('div.bar', segOf([['first', 'First out'], ['first3', 'First 3 out']], m, setSub),
       help(m === 'first' ? 'Share of the 50 first exits that came from each group, beside the group\'s share of all cast spots.' : 'Share of the 150 earliest exits (first three each season) from each group, beside its share of cast spots.')),
     verdictLine(data, m, m === 'first' ? 'First out' : 'First 3 out', dims),
     legend(key('k-dot', m === 'first' ? 'share of first outs' : 'share of first 3'), key('k-ci', '95% range'), key('k-ref', 'share of casts'), key('k-bad', 'holds up')),
-    h('div.grid', panels, list));
+    h('div.grid', panels.slice(0, -1), h('div.cast-pair', panels.at(-1), list)));
 }
 
 // ------------------------------------------------------------------ Over time
@@ -274,20 +277,21 @@ function viewTime({ data, c, sub, setSub }) {
     legend(key('k-col', `seasons 1–${first - 1}`), key('k-colon', `seasons ${first}–50`), isAge ? null : key('k-half', '50%'))),
   { wide: true });
 
-  const eraHead = h('thead', h('tr', h('th', ''), t.eras.map(e => h('th.num', 'S' + e.era))));
-  const eras = panel('By ten-season block', h('div.scroll', h('table.t.cast-t', eraHead, h('tbody',
+  const eraHead = () => h('thead', h('tr', h('th', ''), t.eras.map(e => h('th.num', e.era))));
+  const eras = panel('By ten-season block', h('div.cast-x', h('table.t.cast-t.cast-eras', eraHead(), h('tbody',
     h('tr', h('td', 'Cast spots'), t.eras.map(e => h('td.num', fmt(e.cast)))),
     MEASURES.map(([key2, l]) => h('tr' + (key2 === k ? '.sel' : ''), h('td', l), t.eras.map(e => h('td.num', cell(e, key2)))))))),
   { help: 'Share of all cast spots in the block; the small number is the count.' });
 
-  const finish = panel('Finish by block', h('div.scroll', h('table.t.cast-t', eraHead, h('tbody', t.pctlByEra.flatMap(d => [
+  const finish = panel('Finish by block', h('div.cast-x', h('table.t.cast-t.cast-eras', eraHead(), h('tbody', t.pctlByEra.flatMap(d => [
     h('tr.head', h('td', { colspan: t.eras.length + 1 }, d.label)),
     ...d.groups.map(g => h('tr', h('td', g.k), g.eras.map(e => h('td.num' + (e.verdict === 'higher' ? '.good' : e.verdict === 'lower' ? '.bad' : e.n < data.meta.eraMinN ? '.few' : ''),
       e.n ? [fmt(e.v, 1), small(' ' + e.n)] : '–')))),
   ])))),
   { help: 'Average finish percentile (50 is the middle) and cast spots. Coloured only when the gap holds up; under 20 spots is greyed.' });
 
-  return h('div', h('div.grid', target, eras, chart, finish));
+  finish.classList.add('cast-last'); // third column on a laptop, below the chart on a phone
+  return h('div', h('div.grid', target, eras, finish, chart));
 }
 
 // ------------------------------------------------------------------ Extremes

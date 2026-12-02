@@ -63,7 +63,7 @@ The exact regular expressions are `OCC_RULES` in the derive script and are copie
 | Oldest castaway: Rudy Boesch, 75 (All-Stars), 72 in Borneo | en.wikipedia.org/wiki/Rudy_Boesch | agrees |
 | Youngest: Will Wahl 18 (Long Valley NJ), Michael Yerger 18 | Wikipedia season pages (Millennials vs. Gen X, Ghost Island) | agrees |
 | Youngest winner: Jud "Fabio" Birza, 21 | en.wikipedia.org/wiki/Survivor:_Nicaragua | agrees (Jenna Morasca is also listed at 21; ordered by birth date against the premiere) |
-| Oldest winner: Bob Crowley, 57, Portland, Maine | en.wikipedia.org/wiki/Survivor:_Gabon | agrees |
+| Oldest winner: Bob Crowley, 57, Portland, Maine | en.wikipedia.org/wiki/Survivor:_Gabon | age and state agree; city differs (see below) |
 | Women won 22 of 50 seasons (21 women; Sandra Diaz-Twine twice) | winners table, en.wikipedia.org/wiki/Survivor_(American_TV_series) | agrees |
 | Richard Hatch: 39, Newport, Rhode Island, corporate trainer | Wikipedia Borneo table + his article | agrees (job group Business & finance) |
 | Sonja Christopher 63 California; B.B. Andersen 64 Kansas; Tina Wesson 40 Knoxville TN; Jimmy Johnson 67 Florida | Wikipedia season tables | agrees |
@@ -71,12 +71,24 @@ The exact regular expressions are `OCC_RULES` in the derive script and are copie
 | Sue Smey: 58, season 47, 2nd runner-up | en.wikipedia.org/wiki/Survivor_47 | agrees; "oldest to reach a final" is the dataset's own maximum |
 | CBS 50% BIPOC casting target: announced 2020-11-09, from the 2021–22 broadcast season; season 41 first | tvline.com and cnbc.com articles of 2020-11-09; Wikipedia series article | season 41 premiered 2021-09-22, season 40 in February 2020 |
 
-**Disagreement found:** Erika Casupanan (season 41) is 31 on Wikipedia's season table and 32 in the dataset. Ages are "during the season they played" in the dataset docs; sources differ on filming vs air date. The page uses the dataset's ages everywhere; a test pins the 32 so a later correction is noticed.
+**Disagreements found (two):**
+- Erika Casupanan (season 41) is 31 on Wikipedia's season table and 32 in the dataset. Ages are "during the season they played" in the dataset docs; sources differ on filming vs air date. The page uses the dataset's ages everywhere; a test pins the 32 so a later correction is noticed.
+- Bob Crowley (season 17) is from Portland, Maine on Wikipedia and "South Portland" in the dataset (a separate city next door). The page shows the dataset's value; the test pins it with a DISAGREEMENT comment. It does not change any state or region number.
 
 **Also noted, not shown on the page:** Wikipedia's series article says the casting initiative was formally discontinued in 2025; the page only shows before and after season 41.
 
 ## Mutation check
-Every expected value sits in the `E` object of the test file. `scratch` copy with each value altered was run once on 2026-12-01: all 16 tests that read `E` failed, then passed again unaltered (see the builder report).
+Run once on 2026-12-01, all 18 tests seen failing:
+- A scratch copy of the test file with every value in the `E` object altered, plus two swapped literals (a job-group expectation and a verdict): 16 tests failed.
+- The "per season" test does not read `E`; it failed when its expectation was changed by hand.
+- The freshness and no-spoilers tests failed when `data/cast.json` was altered (then regenerated; git showed it unchanged).
+- Unaltered: 18 of 18 pass.
+
+## Page choices worth knowing
+- Results charts share one scale per measure, set by groups with 40+ cast spots (`SCALE_MIN_N`); a small group's wide range is cut off at the panel edge. Finish is centred on 50.
+- The "Every first out" list shows the dataset's `result` with the leading "1st" dropped ("Voted out"). On a phone the gender column is hidden.
+- Help bubbles are pinned to their panel instead of the "?" so they cannot run off a phone screen.
+- The section and sub-choice live in the address (`#/cast/<section>/<sub>`) through `history.replaceState`, so Back from a player page returns to the same view.
 
 ## Open questions / not built
 - Ages come from one whole-year column; no check of every castaway's age against a second source.

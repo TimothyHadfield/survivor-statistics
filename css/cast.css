@@ -88,7 +88,14 @@
 .cast-t tr.head td { color: var(--accent); font-weight: 600; font-size: 11px; text-transform: uppercase; letter-spacing: .04em; padding-top: 8px; }
 .cast-t tr.sel td { background: var(--panel2); }
 .cast-t td.good { color: var(--good); font-weight: 600; } .cast-t td.bad { color: var(--bad); font-weight: 600; } .cast-t td.few { color: var(--muted); }
-.cast select { padding: 5px 8px; }
+.cast select { padding: 5px 26px 5px 8px; -webkit-appearance: none; appearance: none;
+  background: var(--panel2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%23999'/%3E%3C/svg%3E") right 9px center no-repeat; }
+.cast-t th { cursor: default; }
+.cast-eras { width: 100%; }
+.cast-eras td.num, .cast-eras th.num { white-space: nowrap; }
+.cast-col { display: grid; gap: 14px; align-content: start; min-width: 0; }
+.cast-pair { grid-column: 1 / -1; display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr); min-width: 0; }
+@media (min-width: 1100px) { .cast-pair { grid-template-columns: minmax(300px, 1fr) minmax(0, 2fr); } }
 
 /* Winner tallies */
 .cast-tally { display: grid; grid-template-columns: 22px 1fr; gap: 0 6px; padding: 4px 0; border-bottom: 1px solid var(--line); font-size: 13px; }
@@ -104,4 +111,15 @@
   .cast-states { max-height: 220px; }
   .cw { grid-template-columns: fit-content(100px) minmax(48px, 1fr) max-content; gap: 3px 6px; }
   .cb { grid-template-columns: fit-content(112px) minmax(36px, 1fr) max-content; }
+  /* Five block columns on a phone: the count drops under the rate. */
+  .cast-eras { font-size: 12px; }
+  .cast-eras td, .cast-eras th { padding: 3px 3px; }
+  .cast-eras td.num small { display: block; line-height: 1.1; }
+  .cast-last { order: 1; }
+  .cast-firsts table.t { font-size: 12px; }
+  .cast-firsts td, .cast-firsts th { padding: 4px 4px; }
+  /* Phone: the gender column goes (the Gender panel above has the split) and the exit type may wrap. */
+  .cast-firsts th:nth-child(4), .cast-firsts td:nth-child(4) { display: none; }
+  .cast-firsts td:nth-child(5) { white-space: normal; }
 }
+.cast-x { overflow-x: auto; }
